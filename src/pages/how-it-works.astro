@@ -165,25 +165,33 @@ const LAB_STAGES = [
           vs white light for film scanning, measured</a>.
         </p>
         <p class="note">
-          One rule holds regardless: a profile belongs to a light source as well as a film stock,
-          and separate exposures count as a light of their own. Scanning the same stock under a
-          different light means one more five-minute chart session — and Obelisk flags a roll
-          whose base signature doesn’t match its profile’s light.
+          One rule holds regardless: a profile belongs to a rig, the camera and light it was
+          calibrated on, as well as a film stock, and separate exposures count as a light of
+          their own. Scanning the same stock on a different rig means one more five-minute chart
+          session — and Obelisk flags a roll whose base signature doesn’t match its profile’s
+          light, or whose camera is not the active rig’s.
         </p>
       </section>
 
       <section id="calibration">
         <h2>Calibration in practice</h2>
-        <p>Calibration is done once per film stock and light source, and takes about five minutes at the scanning station.</p>
+        <p>Calibration is done once per film stock and rig, a rig being one camera and one light, and takes about five minutes at the scanning station.</p>
         <ol class="howto">
           <li><strong>Shoot a chart.</strong> Photograph a standard colour chart on one roll of the stock, bracketed in one-stop steps.</li>
           <li><strong>Develop and scan</strong> the roll on your rig, exactly as you scan customer film.</li>
           <li><strong>Point Obelisk at the bracket.</strong> It fits the fingerprint and colour matrix, checks the fit against its quality gates, and records the light, aperture and rig it was made on.</li>
         </ol>
         <p>
-          Profiles are portable bundles: back them up, move them to a second scanning station, or
-          rebuild one from its stored chart measurements when the fitting improves — without
-          rescanning.
+          Profiles export as files: back them up, or rebuild one from its stored chart
+          measurements when the fitting improves — without rescanning. Obelisk lists the
+          profiles of the rig that is active, so a lab with two scanning stations keeps a rig
+          for each.
+        </p>
+        <p>
+          A profile made on one rig does not fit the scans of another as it is. To carry a set
+          across, both rigs scan one reference frame, a negative of a colour chart, and Obelisk
+          translates the whole set from the difference between the two scans. <a href="/quickstart/#import">Profiles
+          from another rig →</a>
         </p>
         <p><a href="/guides/#calibration">Watch a whole calibration, from chart to finished roll (18 min) →</a></p>
       </section>
@@ -197,6 +205,12 @@ const LAB_STAGES = [
           separate engine, modelled on how minilab printers such as the Fuji Frontier and the
           Noritsu set up a negative: it measures every frame, decides, and then smooths its
           decisions across the roll.
+        </p>
+        <p>
+          The roll header also asks for the kind of film. Everything below describes a colour
+          negative. A black and white roll is merged to one neutral channel instead, and a slide
+          roll is converted as a positive and balanced from its own pictures; neither needs a
+          profile.
         </p>
         <p>
           It shares only the scanning side with the calibrated engine — RAW decoding, crop, film

@@ -35,12 +35,12 @@ const secondary = SITE.stage === 'released' && trialAvailable
   : { href: '#consistency', label: 'See it on a real roll' };
 
 const FEATURES = [
-  { k: 'Overnight conversion', d: 'Outside working hours Obelisk finds the day’s orders by itself, converts every roll whose film stock it knows, and has previews waiting in the morning. Nothing to queue.' },
+  { k: 'Scanning rigs', d: 'A rig is one camera and one light. Profiles belong to the rig they were calibrated on, and the lists show only the active rig’s. Switching rig never changes a roll that is already converted.' },
   { k: 'Film stock map', d: 'A roll folder named “02 Gold 200” picks its profile from a plain-text map. A stock it does not recognise is left unconverted for a person to decide — never guessed.' },
   { k: 'Automatic roll base', d: 'The film base is read from the clear film between frames and agreed across the whole roll. When the frames disagree, the roll is flagged ◈ check instead of guessed.' },
   { k: 'Automatic orientation', d: 'A local model turns frames the right way up while the roll converts. Nothing leaves the machine, and it never overrides an operator’s rotation.' },
   { k: 'Live grading', d: 'Adjustments render on the GPU as you drag, through the same maths the export uses. Copy, paste, apply to roll, undo — all instant.' },
-  { k: 'Background export', d: 'Exports run on their own queue while you keep reviewing. 16-bit TIFF or JPEG, with sharpening, despeckle and full-width film borders applied at export.' },
+  { k: 'Background export', d: 'Exports run on their own queue while you keep reviewing. 16-bit TIFF or JPEG, with sharpening, despeckle and full-width film borders applied at export. Every file carries the sRGB profile, the film and the roll, plus your name and copyright line if you set them.' },
   { k: 'Grading travels with the roll', d: 'Every decision is written beside the scans, not only into the app. Archive a roll, bring it back next year — it opens exactly as it was delivered.' },
   { k: 'Exposure contact sheets', d: 'A darkroom-style sheet of the roll printed at one fixed grade, each frame marked over or thin — so the customer can see which frames their meter missed.' },
   { k: 'Black & white and virtual copies', d: 'A dedicated B&W path, and virtual copies when a customer wants a frame two ways.' },
@@ -368,7 +368,7 @@ const LAB_POINTS = [
       <div class="who">
         <div class="card who-card reveal">
           <h3>Film labs</h3>
-          <p>Digitising customer rolls with a camera rig. Consistent output from any operator, scan QC at intake, overnight conversion and roll-level delivery.</p>
+          <p>Digitising customer rolls with a camera rig. Consistent output from any operator, scan QC at intake and roll-level delivery.</p>
         </div>
         <div class="card who-card reveal">
           <h3>Photographers &amp; archives</h3>

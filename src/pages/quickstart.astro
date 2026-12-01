@@ -1,6 +1,6 @@
 ---
 // Quickstart for people trying the app: the five steps of a first roll, and what the base
-// pick (on by default, Settings → Rebate detection) is for. Lives on the site so it can be
+// pick (on by default, Settings → Converting) is for. Lives on the site so it can be
 // updated without rebuilding the app.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
@@ -12,6 +12,7 @@ const days = SITE.trialDays;
 const email = contactEmail();
 const cal = video('calibration');
 const TOC = [
+  ['rig', 'Set up your rig'],
   ['open', 'Open your scans'],
   ['convert', 'Lab auto or Calibrated'],
   ['base', 'Pick the film base'],
@@ -20,6 +21,7 @@ const TOC = [
   ['bw', 'Black & white film'],
   ['tips', 'Scanning tips'],
   ['calibrate', 'Calibrate a film stock'],
+  ['import', 'Profiles from another rig'],
 ];
 // [keys, joiner, what they do] — '/' = either key, '+' = held together. The app's standard
 // keys (Help → Keyboard shortcuts, or ?)
@@ -49,6 +51,23 @@ const KEYS: [string[], string, string][] = [
       {TOC.map(([id, l]) => <a href={`#${id}`} data-toc={id}>{l}</a>)}
     </nav>
     <article class="doc">
+      <section id="rig">
+        <h2>Set up your rig</h2>
+        <p>
+          The first time Obelisk opens, it asks for your scanning rig: the camera and the light
+          your scans come from. Choose the light: <em>White light</em> for an LED panel or light
+          table, <em>RGB light</em> for a light made of separate red, green and blue LEDs, or <em>RGB
+          trichrome</em> if you scan each frame three times, once under each LED. The name is
+          optional, and the camera can be left blank: Obelisk takes it from your first scans.
+        </p>
+        <p>
+          Film profiles are calibrated on a rig, and Obelisk shows the profiles of the rig that
+          is active. If you scan with more than one camera or light, add a rig for each under <span class="ui">Rig → Rigs…</span> and
+          switch between them in the <span class="ui">Rig</span> menu. Switching changes nothing
+          that is already converted.
+        </p>
+      </section>
+
       <section id="open">
         <p class="step-n">01</p>
         <h2>Open your scans</h2>
@@ -67,26 +86,28 @@ const KEYS: [string[], string, string][] = [
         <h2>Lab auto or Calibrated</h2>
         <p>Each roll in the sidebar has a header with a switch:</p>
         <ul class="points">
-          <li><strong>Lab auto</strong>Converts any colour negative with no setup, the way a lab
-            printer sets up a negative: every frame balanced and exposed on its own. Start here.</li>
+          <li><strong>Lab auto</strong>Converts film with no profile and no setup. A colour
+            negative is set up the way a lab printer does it: every frame balanced and exposed
+            on its own. Start here.</li>
           <li><strong>Calibrated</strong>Converts through a profile you have made for that film on
             your own camera and light, so every frame of the roll lands at one density and one
             colour. See <a href="#calibrate">Calibrate a film stock</a>.</li>
         </ul>
-        <p class="note">
-          <strong>Black and white film?</strong> Lab auto is for colour film. For black and white,
-          use a B&amp;W profile instead: see <a href="#bw">Black &amp; white film</a>.
+        <p>
+          In Lab auto the header has one more choice, the kind of film: <span class="ui">Colour
+          negative</span>, <span class="ui">Black &amp; white</span> or <span class="ui">Slide</span>.
+          Obelisk sets <em>Slide</em> itself when it recognises a slide roll from the scans.
+          Black and white is never guessed, so choose it yourself: see <a href="#bw">Black &amp; white film</a>.
         </p>
         <p>
-          If the header also shows <span class="ui">RGB | White</span>, choose the light you
-          scanned with: <em>White</em> for an LED panel or light table, <em>RGB</em> for a light
-          made of separate red, green and blue LEDs. To set it once for every roll, use <span class="ui">Settings → Active scan light</span>.
+          Lab auto works with the light of your active rig, so there is no light to choose on
+          the roll.
         </p>
         <p class="note">
           <strong>Scanned each frame three times, under the red, green and blue LED alone?</strong>
           Merge them first: right-click the roll header and choose <span class="ui">Merge trichromes</span>.
           Each frame’s three exposures become one raw file, and the single-LED scans move to a <em>Trichrome
-          sources</em> folder inside the roll. Then choose <em>RGB</em> as the light.
+          sources</em> folder inside the roll. Scan these rolls on a rig whose light is <em>RGB trichrome</em>.
         </p>
         <p>Then press <span class="ui">▶</span> on the roll header. The number beside it is how many frames will convert.</p>
       </section>
@@ -152,7 +173,7 @@ const KEYS: [string[], string, string][] = [
         </p>
         <p>
           To change the base later, right-click the roll → <span class="ui">Pick roll base…</span> A roll with a hand-picked base is not asked again. To skip the question for every roll,
-          untick <span class="ui">Settings → Rebate detection → Pick the film base before
+          untick <span class="ui">Settings → Converting → Pick the film base before
           converting a roll</span>.
         </p>
       </section>
@@ -186,6 +207,11 @@ const KEYS: [string[], string, string][] = [
           <span class="ui">Export…</span> in the toolbar saves the open frame; <span class="ui">Export all…</span> at the top of the sidebar saves every converted
           frame. Choose TIFF or JPEG, the size and the sharpening in the export dialog.
         </p>
+        <p>
+          Every exported file carries the sRGB colour profile, the film and the roll. To add
+          your name and a copyright line, fill in <span class="ui">Photographer or lab</span> and <span class="ui">Copyright
+          line</span> under <span class="ui">Settings → Output</span>.
+        </p>
         <p class="note">
           In the free trial, export is the one thing that needs a licence. Everything else works
           for {days} days from the first launch.{email && <> To get a licence, write to <a href={`mailto:${email}`}>{email}</a> and load it under <span class="ui">Help → Licence…</span></>}
@@ -199,18 +225,23 @@ const KEYS: [string[], string, string][] = [
       <section id="bw">
         <h2>Black &amp; white film</h2>
         <p>
-          Lab auto is made for colour negatives. On black and white film it leaves a sepia or pink
-          tint, so use a B&amp;W profile instead. It needs no calibration: Obelisk merges the three
-          colour channels of the scan into one, so the print comes out neutral grey.
+          Switch the roll to <span class="ui">Lab auto</span> and choose <span class="ui">Black &amp;
+          white</span> as the kind of film, then press <span class="ui">▶</span>. It needs no
+          calibration: Obelisk merges the three colour channels of the scan into one, so the
+          print comes out neutral grey. The base pick works as it does for colour film.
         </p>
+        <p class="note">
+          Obelisk never guesses that a roll is black and white. Left on <em>Colour negative</em>,
+          it is converted as colour film and comes out tinted.
+        </p>
+        <p>To print one film differently from the others, give it a profile of its own:</p>
         <ol class="howto">
-          <li><strong>Make the profile.</strong> Open <span class="ui">View → Film profiles</span> and click <span class="ui">New B&amp;W…</span> Name it after the film, for example HP5 400.</li>
-          <li><strong>Set its light.</strong> In the editor that opens, set <span class="ui">Light source</span> to the light you scan with, <em>White</em> or <em>RGB</em>. It saves by itself.</li>
-          <li><strong>Use it on the roll.</strong> Switch the roll header to <span class="ui">Calibrated</span>, pick the profile and press <span class="ui">▶</span>. The base pick works as it does for colour film.</li>
+          <li><strong>Make the profile.</strong> Choose <span class="ui">Profiles → New black &amp; white profile…</span> and name it after the film, for example HP5 400.</li>
+          <li><strong>Set its contrast.</strong> In the editor that opens, adjust <span class="ui">Print range</span> and <span class="ui">Base contrast</span>, the way you would choose a paper grade.</li>
+          <li><strong>Use it on the roll.</strong> Switch the roll header to <span class="ui">Calibrated</span>, pick the profile and press <span class="ui">▶</span>.</li>
         </ol>
         <p>
-          Make one profile per film, or one for all of them. To change how contrasty a film prints,
-          adjust <span class="ui">Print range</span> and <span class="ui">Base contrast</span> in its profile, the way you would choose a paper grade.
+          Black and white profiles need no light or camera, so they are listed on every rig.
         </p>
       </section>
 
@@ -234,13 +265,49 @@ const KEYS: [string[], string, string][] = [
           Lab auto works on any colour negative. For a stock you scan often, a calibration makes
           every roll of it convert the same way. You need a standard colour chart, one roll of the
           stock with the chart photographed in one-stop steps, and about five minutes at the
-          scanning station once it is developed. Start it from the <span class="ui">Calibrate</span> menu. <a href="/how-it-works/#calibration">How calibration works →</a>
+          scanning station once it is developed. Start it from <span class="ui">Calibrate → Film stock (chart)</span>. <a href="/how-it-works/#calibration">How calibration works →</a>
         </p>
-        <p>The video goes through a whole calibration, then converts a roll of the same film with the new profile.</p>
+        <p>
+          The new profile belongs to the active rig, so calibrate with the rig you scanned the
+          chart on switched on. A second camera or light is a second rig, with its own
+          calibration of the stock.
+        </p>
+        <p>
+          Slide film is calibrated from the same panel with <span class="ui">Film type</span> set
+          to <span class="ui">Slide (E6)</span>. One chart frame is enough.
+        </p>
+        <p>
+          The video goes through a whole calibration, then converts a roll of the same film with
+          the new profile. It was recorded with an earlier version, so some menus have moved since.
+        </p>
         <div class="qs-video">
           <VideoEmbed id={cal.id} title={cal.title} poster={cal.poster} duration={cal.duration} />
         </div>
         <p class="small muted">More videos: <a href="/guides/">Guides →</a></p>
+      </section>
+
+      <section id="import">
+        <h2>Profiles from another rig</h2>
+        <p>
+          A profile describes how one film stock reads through one camera and light, so a
+          profile made on someone else’s rig has to be translated before it fits your scans.
+          The translation comes from a reference frame: one negative of a colour chart that both
+          rigs scan. It comes with the profiles, as a piece of film from the same roll.
+        </p>
+        <ol class="howto">
+          <li><strong>Import the file.</strong> Choose <span class="ui">Profiles → Import…</span> The profiles are listed under <em>Imported</em>, in a group for the rig they were made on.</li>
+          <li><strong>Scan the reference frame</strong> on your rig, once, at your normal scan exposure.</li>
+          <li><strong>Translate.</strong> Open <span class="ui">Profiles → Film profiles…</span>, press <span class="ui">Translate…</span> beside the group and choose the folder with that scan. One scan translates the whole set.</li>
+        </ol>
+        <p>
+          Until a set is translated, its profiles are not chosen for a roll automatically, and a
+          roll converted with one shows <span class="ui">⚠ not translated</span> in its header.
+        </p>
+        <p>
+          To pass your own profiles on, make your rig’s reference frame first: <span class="ui">Rig → Rigs…</span>,
+          then <span class="ui">Reference frame</span>. Its measurements are written into every
+          profile file you export from that rig.
+        </p>
       </section>
 
       <div class="doc-cta card">
