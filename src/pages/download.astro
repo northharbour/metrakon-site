@@ -23,7 +23,7 @@ const released = one?.date ?? rel?.date;
   <PageHero
     eyebrow="Download"
     title={`Try Obelisk free for ${days} days.`}
-    lede="Every feature works in the trial except export: convert, grade and compare your own rolls, with Lab auto or with stocks you calibrate yourself. Saving TIFF and JPEG files needs a licence."
+    lede="Standalone app for macOS and Windows — no Lightroom or account needed. Drop in a roll of camera-scanned RAWs and convert immediately with Lab auto, or calibrate your own stocks. Every feature works in the trial except export."
   >
     {SITE.stage === 'released' && (
       <p class="buy-line"><a href="/pricing/">Buy a licence</a> — Personal is €99 once, incl. VAT.</p>
@@ -91,7 +91,9 @@ const released = one?.date ?? rel?.date;
             <p class="lic">Export — TIFF and JPEG files and contact sheets — needs a licence.
               After {days} days Obelisk asks for one. Load it in Help → Licence…; your rolls
               and grading are kept.
-              {contactEmail() && <> To get a licence, write to <a href={`mailto:${contactEmail()}`}>{contactEmail()}</a>.</>}</p>
+              {SITE.stage === 'released'
+                ? <> See <a href="/pricing/">Pricing</a> for a Personal licence (€99 once).</>
+                : contactEmail() && <> To get a licence, write to <a href={`mailto:${contactEmail()}`}>{contactEmail()}</a>.</>}</p>
           </div>
         </div>
       </section>

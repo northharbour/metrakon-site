@@ -40,11 +40,10 @@ const cta = trialAvailable
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#070a12" />
+  <meta name="theme-color" content="#0e0e10" />
   <link rel="icon" href="/assets/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="/assets/icon-512.png" sizes="512x512" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <script is:inline>document.documentElement.classList.add('js')</script>
   <slot name="head" />
 </head>
 <body>
@@ -77,7 +76,7 @@ const cta = trialAvailable
     <div class="wrap foot-in">
       <div class="foot-brand">
         <a class="brand" href="/"><Mark size={22} /><span>{SITE.name}</span></a>
-        <p class="muted small">Calibrated negative conversion for camera scanning.<br />A product of {SITE.publisher}.</p>
+        <p class="muted small">Standalone film negative conversion for camera scanning.<br />A product of {SITE.publisher}.</p>
       </div>
       <div class="foot-cols">
         <div>
@@ -118,21 +117,17 @@ const cta = trialAvailable
       const open = head!.classList.toggle('open');
       btn.setAttribute('aria-expanded', String(open));
     });
-    // Header picks up a surface once the page scrolls
+    // Header picks up a border once the page scrolls
     const onScroll = () => head!.classList.toggle('scrolled', scrollY > 8);
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
-    // Reveal-on-scroll
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
   </script>
 
   <style>
-    .site-head { position: sticky; top: 0; z-index: 50; transition: background .2s, border-color .2s;
-      border-bottom: 1px solid transparent; }
-    .site-head.scrolled, .site-head.open { background: rgba(7,10,18,.82); backdrop-filter: blur(14px) saturate(140%);
-      border-bottom-color: var(--line); }
+    .site-head { position: sticky; top: 0; z-index: 50; transition: background .15s, border-color .15s;
+      background: rgba(14,14,16,.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line); }
+    .site-head.scrolled, .site-head.open { background: rgba(14,14,16,.97);
+      border-bottom-color: var(--line-2); }
     .head-in { display: flex; align-items: center; gap: 28px; height: 68px; }
     .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--text) !important;
       text-decoration: none !important; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; font-size: 15px; }

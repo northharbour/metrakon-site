@@ -26,9 +26,11 @@ const ALLOWANCE = [
 ];
 
 const FAQ = [
-  ['How is Obelisk priced?', `By how many frames you export each month. Every plan includes every feature, so a photographer’s scans convert exactly as a lab’s do; plans differ in their monthly allowance and the support that comes with them.${released ? '' : ' Prices are announced at release.'}`],
+  ['Do I need Lightroom or a subscription?', 'No. Obelisk is a standalone desktop application for macOS and Windows. Personal is a one-time €99 purchase that includes a year of updates; every version released during that year keeps working for good.'],
+  ['Do I have to calibrate every stock I scan?', 'No. Lab auto converts colour negative film straight out of the box using generic film data for your type of scanning light (white or RGB). Calibrate the stocks you shoot most when you want identical colour across every roll.'],
+  ['How is Obelisk priced?', `By how many frames you export each month. Every plan includes every feature, so a photographer’s scans convert with the exact same engine a lab uses; plans differ only in monthly export volume and support.${released ? '' : ' Prices are announced at release.'}`],
   ...(released ? [
-    ['What does a Personal licence include?', 'Every feature, for one person on up to two computers: 500 exported frames a month and a year of updates, for €99 once, including VAT. Every version released during that year keeps working with your licence for good.'],
+    ['What does a Personal licence include?', 'Every feature, for one person on up to two computers: 500 exported frames a month (about 14 rolls of 36) and a year of updates, for €99 once, including VAT. Every version released during that year keeps working with your licence for good.'],
     ['How do I get my licence?', 'By email, within one working day of your order. It is a small file: open Obelisk, choose Help → Licence… and load it. Anything you have already done in the trial stays as it is.'],
     ['Does Obelisk need an internet connection?', 'Only briefly. Obelisk confirms your licence online when it starts and needs to reach our licence server at least once every 30 days. Conversion itself runs entirely on your computer, and your images are never sent anywhere.'],
     ['What happens after the year of updates?', 'Obelisk keeps working with every version released during your year. Newer versions need a renewed licence.'],
@@ -36,12 +38,11 @@ const FAQ = [
   ['Which platforms does it run on?', 'Windows 10 and 11, 64-bit, and macOS 14 or later on Apple silicon (M1 and later).'],
   ...(trialAvailable ? [['Can I try it first?', `Yes. Obelisk runs free for ${SITE.trialDays} days from its first launch, with every feature except export. Download it from the Download page.`]] : []),
   ['Which cameras work?', 'Obelisk reads RAW files from most current camera bodies. The camera is part of the calibration, so a profile is made for the camera and light you actually scan with.'],
-  ['Do I need an RGB light source?', 'No. White light — an LED panel or light table — works, because calibration is measured for whichever light you use. Narrowband RGB extracts somewhat more colour separation from the same negative, and separate red, green and blue exposures (trichrome) more again; Obelisk merges those into one raw file per frame.'],
-  ['What do I need to calibrate a film stock?', 'A standard colour chart, one roll of the stock to photograph it on in a one-stop bracket, and about five minutes at the scanning station once it is developed. Once per stock and light source.'],
-  ['Do I have to calibrate every stock I scan?', 'No. Lab auto converts colour negative film with no profile, using a generic film for your rig’s type of scanning light. Calibrate the stocks you scan most: a calibrated profile is what converts a roll identically every time.'],
+  ['Do I need an RGB light source?', 'No. White light — an LED panel or light table — works in both Lab auto and calibrated mode. Narrowband RGB extracts somewhat more colour separation from the same negative, and separate red, green and blue exposures (trichrome) more again; Obelisk merges those into one raw file per frame.'],
+  ['What do I need to calibrate a film stock?', 'A standard colour chart, one roll of the stock to photograph it on in a one-stop bracket, and about five minutes once it is developed. Once per stock and light source.'],
   ['Which films are supported?', 'Colour negative (C-41 and ECN-2) and black & white negative. Slide film (E-6) converts too, in Lab auto or through a slide profile calibrated from one chart frame. Slide support is new: so far it has been tested on one stock, Ektachrome E100, scanned with white light.'],
-  ['Do my images leave my computer?', 'No. Conversion and automatic orientation run entirely on your machine. Customer images are never uploaded.'],
-  ['What happens to my work if I stop using Obelisk?', 'Your exports are standard TIFF and JPEG files, and every grading decision is written beside the scans in the roll folder rather than locked inside the application.'],
+  ['Do my images leave my computer?', 'No. Conversion and automatic orientation run entirely on your machine. Your images are never uploaded.'],
+  ['What happens to my work if I stop using Obelisk?', 'Your exports are standard TIFF and JPEG files, and every grading decision is written beside the scans in the roll folder rather than locked inside a catalogue.'],
 ];
 ---
 <Base title="Pricing and plans" description="Obelisk plans differ only in how many frames you export each month: affordable for photographers scanning their own film, fairly priced for labs. Every plan includes every feature.">
@@ -62,7 +63,7 @@ const FAQ = [
 
   <section class="wrap plans">
     {PLANS.map((p) => (
-      <div class="plan card">
+      <div class={`plan card ${p.checkout ? 'is-primary' : ''}`}>
         <h2>{p.name}</h2>
         <p class="muted small">{p.for}</p>
         <div class="allow">
@@ -80,7 +81,7 @@ const FAQ = [
         <p class="scope data">{p.scope}</p>
         <ul>{p.extras.map((f) => <li>{f}</li>)}</ul>
         {released
-          ? <a class="btn btn-ghost" href={p.checkout || '#contact'}>{p.checkout ? `Choose ${p.name}` : 'Get in touch'}</a>
+          ? <a class={`btn ${p.checkout ? 'btn-primary' : 'btn-ghost'}`} href={p.checkout || '#contact'}>{p.checkout ? `Buy ${p.name}` : 'Get in touch'}</a>
           : <a class="btn btn-ghost" href={preCta.href}>{preCta.label}</a>}
       </div>
     ))}
@@ -174,7 +175,8 @@ const FAQ = [
 
 <style>
   .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding-top: 56px; }
-  .plan { padding: 30px 26px; position: relative; display: flex; flex-direction: column; }
+  .plan { padding: 28px 24px; position: relative; display: flex; flex-direction: column; }
+  .plan.is-primary { border-color: var(--line-2); border-top: 2px solid var(--amber); }
   .plan h2 { font-size: 24px; margin-bottom: 6px; }
   .allow { display: flex; flex-direction: column; gap: 4px; margin: 24px 0 0; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
   .amt { font-size: 40px; font-weight: 650; letter-spacing: -.03em; line-height: 1.1; }
@@ -208,7 +210,7 @@ const FAQ = [
   .ea-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
   .ea-points { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 12px; }
   .ea-points li { padding-left: 26px; position: relative; color: var(--text-2); }
-  .ea-points li::before { content: ''; position: absolute; left: 0; top: 11px; width: 14px; height: 2px; background: var(--split); }
+  .ea-points li::before { content: '—'; position: absolute; left: 0; top: 0; color: var(--muted); }
   .ea-card { padding: clamp(22px, 3vw, 34px); }
   @media (max-width: 900px) { .ea-grid { grid-template-columns: 1fr; } }
 

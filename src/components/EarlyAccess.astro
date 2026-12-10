@@ -17,13 +17,13 @@ const T = mode === 'contact'
 <form class="ea" method="POST" action={hasEndpoint ? SITE.formEndpoint : undefined}
       data-ea data-mail={contactEmail()} data-subject={T.subject} data-done={T.done}>
   <div class="ea-row">
-    <label class="fld"><span>Email</span><input type="email" name="email" required autocomplete="email" placeholder="you@yourlab.com" /></label>
-    <label class="fld"><span>Lab or studio <em>(optional)</em></span><input type="text" name="organisation" autocomplete="organization" /></label>
+    <label class="fld"><span>Email</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com" /></label>
+    <label class="fld"><span>Studio or lab <em>(optional)</em></span><input type="text" name="organisation" autocomplete="organization" /></label>
   </div>
   <fieldset class="fld">
     <legend>You scan</legend>
     <div class="opts">
-      {['Customer rolls (lab)', 'My own work', 'Archive / collection'].map((o, i) => (
+      {['My own work', 'Client / lab rolls', 'Archive / collection'].map((o, i) => (
         <label class="opt"><input type="radio" name="use" value={o} checked={i === 0} /><span>{o}</span></label>
       ))}
     </div>
@@ -91,8 +91,8 @@ const T = mode === 'contact'
   .opts { display: flex; flex-wrap: wrap; gap: 8px; }
   .opt { cursor: pointer; }
   .opt input { position: absolute; opacity: 0; pointer-events: none; }
-  .opt span { display: inline-block; padding: 9px 14px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 14.5px; color: var(--text-2); transition: all .15s; }
-  .opt input:checked + span { border-color: var(--amber); color: var(--text); background: rgba(240,151,63,.08); }
+  .opt span { display: inline-block; padding: 8px 13px; border: 1px solid var(--line-2); border-radius: var(--r-sm); font-size: 14px; color: var(--text-2); transition: border-color .15s, color .15s, background .15s; }
+  .opt input:checked + span { border-color: var(--amber); color: var(--text); background: rgba(230,145,56,.10); }
   .opt input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 2px; }
   .hp { position: absolute; left: -9999px; }
   .consent { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; font-size: 13.5px; color: var(--muted); line-height: 1.5; cursor: pointer; }

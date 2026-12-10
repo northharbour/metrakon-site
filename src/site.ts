@@ -5,8 +5,8 @@ export const SITE = {
   publisher: 'North Harbour Instruments',
   url: 'https://image.northharbourinstruments.com',
   description:
-    'Obelisk converts camera-scanned colour negatives through a measured calibration of ' +
-    'your film stock and scanning rig, so a whole roll lands at one density and one colour.',
+    'Standalone film negative conversion for macOS and Windows — no Lightroom required. ' +
+    'Built in a working film lab, with out-of-the-box Lab auto and measured stock calibration.',
 
   // Release state drives the CTAs and the pricing page. 'early-access' until the first
   // paid release; then 'released' (shows prices + the Download link).
