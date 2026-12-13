@@ -91,10 +91,20 @@ const LAB_STAGES = [
         <h2>Density is the control</h2>
         <p>
           Brightness works the way a printer or minilab handles it: as print density. One control
-          moves the frame through a fixed print curve with the blacks anchored — no black-point
-          stretching, no re-fitted histogram. A density change on screen behaves like an exposure
-          change at the enlarger, so contrast and colour hold while the frame gets lighter or
-          darker.
+          moves the frame through a fixed print tone curve with soft, non-clipping black-anchor
+          compression and natural highlight roll-off — no hard black clipping, no re-fitted
+          histogram. A density change on screen behaves like an exposure change at the enlarger,
+          so contrast and colour hold while the frame gets lighter or darker.
+        </p>
+        <p>
+          White balance works in the film’s exposure domain rather than adding flat offsets across
+          the whole tonal range. Cooling a warm indoor tungsten shot on daylight film neutralises
+          the midtones and highlights without injecting artificial blue into starved shadow
+          channels, avoiding the magenta and purple shadow casts common to negative converters.
+          An optional <strong>Grain limit</strong> holds back grain amplification in thin shadows
+          without blurring detail, and when scanning with sprocket holes or wide film borders in
+          view, a draggable <strong>Meter</strong> box isolates the picture area so the borders
+          never skew levelling or blacks.
         </p>
         <DensityDemo />
         <p class="dd-cap">

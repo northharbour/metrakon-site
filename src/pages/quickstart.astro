@@ -198,6 +198,19 @@ const KEYS: [string[], string, string][] = [
           <span class="ui">→ Apply to roll</span> copies the open frame’s settings to every frame
           of the roll: useful when the whole roll shares a cast or sits a little dark.
         </p>
+        <p>
+          Scanning with sprocket holes or wide film borders visible? Open <span class="ui">⊡ Meter</span> in
+          the toolbar and drag the box inside the picture area so the borders do not skew blacks
+          or exposure — then use <span class="ui">Apply meter to roll</span> (it rotates
+          automatically for mixed portrait and landscape rolls). For per-frame or per-stock curve
+          shaping, <span class="ui">Fine-tune</span> includes a draggable 4-point tone curve that
+          updates live on the GPU.
+        </p>
+        <p class="small muted">
+          Prefer Capture One-style hold-and-drag keys? Turn on <span class="ui">Capture One key
+          mapping</span> under <span class="ui">Settings → Controls</span>. You can also adjust
+          viewport display size and surround grey under <span class="ui">Settings → Previews</span>.
+        </p>
       </section>
 
       <section id="export">
@@ -237,7 +250,7 @@ const KEYS: [string[], string, string][] = [
         <p>To print one film differently from the others, give it a profile of its own:</p>
         <ol class="howto">
           <li><strong>Make the profile.</strong> Choose <span class="ui">Profiles → New black &amp; white profile…</span> and name it after the film, for example HP5 400.</li>
-          <li><strong>Set its contrast.</strong> In the editor that opens, adjust <span class="ui">Print range</span> and <span class="ui">Base contrast</span>, the way you would choose a paper grade.</li>
+          <li><strong>Set its contrast.</strong> In <span class="ui">Fine-tune</span>, adjust <span class="ui">Base contrast</span> and the tone curve, the way you would choose a paper grade.</li>
           <li><strong>Use it on the roll.</strong> Switch the roll header to <span class="ui">Calibrated</span>, pick the profile and press <span class="ui">▶</span>.</li>
         </ol>
         <p>
