@@ -82,10 +82,20 @@ const WORKFLOW = [
   { name: 'Obelisk Calibrated', crop: 'Clean across roll', rotate: '33/34 upright (1 chart sideways)', tweaks: 'None', notes: 'Calibrated Gold 200 profile, shared picked base.' },
   { name: 'Obelisk Lab auto',   crop: 'Clean across roll', rotate: '33/34 upright (1 chart sideways)', tweaks: 'None', notes: 'Profile-free roll mode; same base and crop.' },
   { name: 'SmartConvert',       crop: 'Failed on several frames', rotate: 'No auto-rotate (verticals sideways)', tweaks: 'Manual crop fixes', notes: 'Trial exports carry the Filmomat watermark.' },
-  { name: 'NLP Desktop',        crop: 'Clean across roll', rotate: 'Real frames upright; charts rotated', tweaks: 'None', notes: 'Standalone desktop app trial, default settings.' },
-  { name: 'FilmLab Desktop',    crop: 'Clean across roll', rotate: '34/34 upright', tweaks: 'None', notes: 'Best auto-rotation of the non-Obelisk apps.' },
-  { name: 'Trichroma Lab',      crop: 'Clean across roll', rotate: 'All 34 exported upside-down or sideways', tweaks: 'None', notes: 'Created a 1.52 GB project file for 34 frames.' },
-  { name: 'EmberFilm',          crop: 'Clean across roll', rotate: 'No auto-rotate (verticals sideways)', tweaks: 'Roll colour balance adjusted', notes: 'Needed roll WB adjustment to sit near comparable range.' },
+  { name: 'NLP Desktop',        crop: 'Clean across roll', rotate: 'Real frames upright; charts rotated', tweaks: 'None', notes: 'Standalone desktop app trial, NLP Standard / Negative Classic.' },
+  { name: 'FilmLab Desktop',    crop: 'Clean across roll', rotate: '34/34 upright', tweaks: 'None', notes: 'RGB LED Source + Kodak Gold 200; fastest preview pass (~14 s).' },
+  { name: 'Trichroma Lab',      crop: 'Clean across roll', rotate: 'All 34 exported upside-down or sideways', tweaks: 'None', notes: 'Narrowband RGB + Kodak Gold 200; 1.52 GB project file for 34 frames.' },
+  { name: 'EmberFilm',          crop: 'Clean across roll', rotate: 'No auto-rotate (verticals sideways)', tweaks: 'Roll colour balance adjusted', notes: 'Kodak Gold 200; needed roll WB adjustment to sit near comparable range.' },
+];
+
+const SPEEDS = [
+  { name: 'Obelisk Calibrated', convert: '~24 s (first frames in 4 s)', exportT: '5.6 s*',  dims: '2896 × 1932*', size: '52.5 MB (1.5 MB/frame)' },
+  { name: 'Obelisk Lab auto',   convert: 'Not recorded',                 exportT: '9.9 s*',  dims: '2896 × 1932*', size: '63.8 MB (1.9 MB/frame)' },
+  { name: 'FilmLab Desktop',    convert: '~14 s',                        exportT: '31.5 s',  dims: '5801 × 3868',  size: '185.7 MB (5.5 MB/frame)' },
+  { name: 'NLP Desktop',        convert: '~27 s (21 s import + 6 s)',    exportT: '46.2 s',  dims: '5896 × 3930',  size: '201.6 MB (5.9 MB/frame)' },
+  { name: 'Trichroma Lab',      convert: '~38 s (12 s pack + 26 s)',     exportT: '60.7 s',  dims: '5833 × 3889',  size: '215.1 MB + 1.52 GB project' },
+  { name: 'SmartConvert',       convert: 'Not recorded',                 exportT: '20.7 s',  dims: '5813 × 3881',  size: '672.3 MB (19.8 MB/frame)' },
+  { name: 'EmberFilm',          convert: 'Not timed†',                   exportT: '18.1 s',  dims: '5607 × 3842',  size: '179.4 MB (5.3 MB/frame)' },
 ];
 
 const FAQ = [
@@ -169,10 +179,10 @@ const ld = {
           <dt>Obelisk Calibrated</dt><dd>Measured Kodak Gold 200 profile with a shared film base picked on the roll. Zero per-frame edits.</dd>
           <dt>Obelisk Lab auto</dt><dd>Obelisk’s profile-free automatic roll mode on the exact same negatives. Zero per-frame edits.</dd>
           <dt>SmartConvert</dt><dd>Filmomat SmartConvert latest release (trial). Auto-crop failed on several frames and was corrected manually; colour left untouched.</dd>
-          <dt>NLP Desktop</dt><dd>Negative Lab Pro’s standalone desktop app (trial), default roll conversion. Zero per-frame edits.</dd>
-          <dt>FilmLab Desktop</dt><dd>FilmLab Desktop standalone, default automatic conversion. Zero per-frame edits.</dd>
-          <dt>Trichroma Lab</dt><dd>Trichroma Lab standalone, default conversion. Zero per-frame edits.</dd>
-          <dt>EmberFilm</dt><dd>EmberFilm standalone. Out-of-the-box balance was far enough off that we adjusted roll colour balance once so the exports were at least comparable.</dd>
+          <dt>NLP Desktop</dt><dd>Negative Lab Pro’s standalone desktop app (trial), NLP Standard / Negative Classic default roll conversion. Zero per-frame edits.</dd>
+          <dt>FilmLab Desktop</dt><dd>FilmLab Desktop standalone, set to RGB LED Source and Kodak Gold 200 with Auto Crop and Auto Rotate. Zero per-frame edits.</dd>
+          <dt>Trichroma Lab</dt><dd>Trichroma Lab standalone, set to Narrowband RGB light and Kodak Gold 200. Zero per-frame edits.</dd>
+          <dt>EmberFilm</dt><dd>EmberFilm standalone, set to Kodak Gold 200. Out-of-the-box balance was far enough off that we adjusted roll colour balance once so the exports were at least comparable.</dd>
         </dl>
         <p class="note">
           All exports below are shown as each app produced them, with only orientation normalised
@@ -464,6 +474,45 @@ const ld = {
           </table>
         </div>
 
+        <h3>Speed and output size (34 × 61 MP raw files)</h3>
+        <p>
+          Processing times were read from screen recordings of the same Apple Silicon Mac by timing
+          only active conversion and export progress bars, excluding any time spent navigating
+          unfamiliar menus. Export durations were cross-checked against the first and last output
+          JPEG timestamps.
+        </p>
+        <div class="tscroll">
+          <table class="tbl res">
+            <thead>
+              <tr>
+                <th>Converter</th>
+                <th>Convert 34 previews</th>
+                <th>Export 34 JPEGs</th>
+                <th>Output dimensions</th>
+                <th>Export size</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SPEEDS.map((s) => (
+                <tr>
+                  <th>{s.name}</th>
+                  <td>{s.convert}</td>
+                  <td>{s.exportT}</td>
+                  <td>{s.dims}</td>
+                  <td>{s.size}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="tnote">
+          * Obelisk exported at its default 3000 px lab preset (2896 × 1932), whereas the other
+          five apps exported full cropped sensor resolution (~22.5 MP), so Obelisk’s export time is
+          not directly comparable with the full-resolution exports. † EmberFilm’s initial preview
+          pass overlapped with menu exploration across two recordings, so only its uninterrupted
+          export run is timed.
+        </p>
+
         <div class="mcards">
           <div class="mcard">
             <span class="data">Obelisk · both modes</span>
@@ -496,11 +545,12 @@ const ld = {
           </div>
           <div class="mcard">
             <span class="data">FilmLab Desktop</span>
-            <h3>Reliable rotation, hard shadows</h3>
+            <h3>Fast preview pass and reliable rotation, hard shadows</h3>
             <p>
-              The only non-Obelisk app to orient all 34 frames upright, and it kept the white wall
-              in 09413 clean with the lowest skin ΔE among the external tools (9.54). Its default
-              tone curve crushes shadows heavily on high-contrast scenes and pushes blue skies cyan.
+              The only non-Obelisk app to orient all 34 frames upright, and it converted all 34
+              previews in about 14 seconds while keeping the white wall in 09413 clean with the
+              lowest skin ΔE among the external tools (9.54). Its default tone curve crushes
+              shadows heavily on high-contrast scenes and pushes blue skies cyan.
             </p>
           </div>
           <div class="mcard">
