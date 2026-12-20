@@ -1,0 +1,750 @@
+---
+// Standalone negative converter comparison (2026-12-20).
+// Every number comes from measuring the 7-stop outdoor daylight ColorChecker bracket
+// (OCT Cal09401-09407) across the exports in Pictures/Technical/Conversion Comparison;
+// web figures live in public/assets/converters/.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { SITE } from '../../site';
+
+const DRAFT = false;
+const TITLE = 'Six standalone negative converters on the same roll';
+const DESCRIPTION =
+  'One 34-frame roll of Kodak Gold 200 run through six standalone film negative converters ' +
+  '(seven modes, including Obelisk Calibrated and Lab auto), with ColorChecker measurements and real frames.';
+const AUTHOR = 'Ben Hurren';
+const PUBLISHED = '2026-12-20';
+const UPDATED = '2026-12-20';
+const A = '/assets/converters';
+const dateLabel = new Date(PUBLISHED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const TOC = [
+  ['test', 'The roll and rules'],
+  ['compare', 'Interactive comparison'],
+  ['bracket', 'Seven-stop bracket'],
+  ['results', 'Measured colour'],
+  ['scenes', 'Real frames'],
+  ['workflow', 'Workflow notes'],
+  ['method', 'How we tested'],
+  ['faq', 'Questions'],
+];
+
+const TOOLS = [
+  { slug: 'obelisk-cal',  name: 'Obelisk Calibrated', short: 'Obelisk Cal',  color: '#4fc8dd' },
+  { slug: 'obelisk-auto', name: 'Obelisk Lab auto',   short: 'Lab auto',     color: '#3fb950' },
+  { slug: 'smartconvert', name: 'SmartConvert',       short: 'SmartConvert', color: '#e2ab4d' },
+  { slug: 'nlp',          name: 'NLP Desktop',        short: 'NLP Desktop',  color: '#f07167' },
+  { slug: 'filmlab',      name: 'FilmLab Desktop',    short: 'FilmLab',      color: '#b892ff' },
+  { slug: 'trichroma',    name: 'Trichroma Lab',      short: 'Trichroma',    color: '#9f9fa2' },
+  { slug: 'ember',        name: 'EmberFilm',          short: 'EmberFilm',    color: '#628395' },
+];
+
+const SCENES = [
+  { slug: 'portrait', label: 'Portrait',            frame: '09408', aspect: 'portrait',  note: 'Window-lit portrait against a neutral grey wall.' },
+  { slug: 'flowers',  label: 'White wall & flowers', frame: '09413', aspect: 'portrait',  note: 'White wall and warm timber table; a quick test of neutral-wall cast.' },
+  { slug: 'street',   label: 'Sunlit street',        frame: '09412', aspect: 'landscape', note: 'Direct sun, blue sky, green trees, red car and deep shadow.' },
+  { slug: 'lab',      label: 'Indoor lab',           frame: '09414', aspect: 'landscape', note: 'Mixed daylight window and warm indoor room light.' },
+  { slug: 'fiat',     label: 'Fiat 500 in shade',    frame: '09421', aspect: 'landscape', note: 'Off-white paint, red and green stripe, open shade.' },
+  { slug: 'chart_0',  label: 'Chart (0 EV)',         frame: '09401', aspect: 'portrait',  note: 'Metered ColorChecker Classic in outdoor daylight.' },
+  { slug: 'chart_m3', label: 'Chart (-3 EV)',        frame: '09404', aspect: 'portrait',  note: 'Three stops underexposed; shows shadow colour breakdown.' },
+];
+
+// Exposure-matched CIEDE2000 across the 7 outdoor daylight stops (-3 to +3 EV).
+const STOPS = [-3, -2, -1, 0, 1, 2, 3];
+const SERIES: Record<string, number[]> = {
+  'obelisk-auto': [10.30,  6.70,  5.92,  5.64,  5.47,  5.20,  5.50],
+  'obelisk-cal':  [11.44,  5.64,  5.98,  9.25,  7.42,  7.37,  7.79],
+  'nlp':          [23.67, 14.90,  9.83,  8.01,  7.43,  7.44,  7.26],
+  'smartconvert': [20.65, 15.24, 11.05,  9.37,  8.61,  8.34,  8.26],
+  'filmlab':      [14.22, 13.45, 11.20, 11.26, 11.42, 11.88,  9.95],
+  'trichroma':    [19.61, 12.83,  8.21,  8.89,  8.82, 14.68, 17.11],
+  'ember':        [12.70, 10.28,  9.44, 14.86, 12.70, 14.93, 18.74],
+};
+
+// SVG plot geometry (680 x 260)
+const PW = 680, PH = 260, ML = 44, MR = 18, MT = 18, MB = 34;
+const plotW = PW - ML - MR, plotH = PH - MT - MB;
+const xAt = (i: number) => +(ML + (i / (STOPS.length - 1)) * plotW).toFixed(1);
+const yAt = (v: number) => +(MT + (1 - Math.min(26, Math.max(0, v)) / 26) * plotH).toFixed(1);
+const polyFor = (vals: number[]) => vals.map((v, i) => `${xAt(i)},${yAt(v)}`).join(' ');
+
+const RESULTS = [
+  { name: 'Obelisk Calibrated', raw: '14.29*', exp: '7.84', chr: '4.76',  skin: '6.19',  grey: '1.86',  wl: '64.4 – 77.3', bl: '0.3 – 11.5*', best: true },
+  { name: 'Obelisk Lab auto',   raw: '9.73',  exp: '6.39',  chr: '5.08',  skin: '5.27',  grey: '3.34',  wl: '85.2 – 97.5', bl: '15.0 – 27.1', best: true },
+  { name: 'NLP Desktop',        raw: '12.71', exp: '11.23', chr: '6.95',  skin: '14.88', grey: '4.72',  wl: '96.1 – 98.5', bl: '1.0 – 1.4' },
+  { name: 'SmartConvert†',      raw: '12.32', exp: '11.65', chr: '7.24',  skin: '13.25', grey: '3.98',  wl: '90.9 – 96.9', bl: '1.0 – 5.1' },
+  { name: 'FilmLab Desktop',    raw: '11.55', exp: '11.90', chr: '7.17',  skin: '9.54',  grey: '4.85',  wl: '87.0 – 96.0', bl: '2.2 – 22.6' },
+  { name: 'Trichroma Lab',      raw: '19.05', exp: '12.91', chr: '8.43',  skin: '13.67', grey: '4.42',  wl: '79.4 – 98.3', bl: '0.3 – 49.9' },
+  { name: 'EmberFilm‡',         raw: '24.57', exp: '13.41', chr: '10.92', skin: '13.07', grey: '13.22', wl: '24.5 – 75.3', bl: '1.2 – 42.0' },
+];
+
+const WORKFLOW = [
+  { name: 'Obelisk Calibrated', crop: 'Clean across roll', rotate: '33/34 upright (1 chart sideways)', tweaks: 'None', notes: 'Calibrated Gold 200 profile, shared picked base.' },
+  { name: 'Obelisk Lab auto',   crop: 'Clean across roll', rotate: '33/34 upright (1 chart sideways)', tweaks: 'None', notes: 'Profile-free roll mode; same base and crop.' },
+  { name: 'SmartConvert',       crop: 'Failed on several frames', rotate: 'No auto-rotate (verticals sideways)', tweaks: 'Manual crop fixes', notes: 'Trial exports carry the Filmomat watermark.' },
+  { name: 'NLP Desktop',        crop: 'Clean across roll', rotate: 'Real frames upright; charts rotated', tweaks: 'None', notes: 'Standalone desktop app trial, default settings.' },
+  { name: 'FilmLab Desktop',    crop: 'Clean across roll', rotate: '34/34 upright', tweaks: 'None', notes: 'Best auto-rotation of the non-Obelisk apps.' },
+  { name: 'Trichroma Lab',      crop: 'Clean across roll', rotate: 'All 34 exported upside-down or sideways', tweaks: 'None', notes: 'Created a 1.52 GB project file for 34 frames.' },
+  { name: 'EmberFilm',          crop: 'Clean across roll', rotate: 'No auto-rotate (verticals sideways)', tweaks: 'Roll colour balance adjusted', notes: 'Needed roll WB adjustment to sit near comparable range.' },
+];
+
+const FAQ = [
+  ['Why did you test Obelisk Lab auto as well as Obelisk Calibrated?',
+    'Because the other five apps do not use a per-stock calibration from your scanning rig. Including Obelisk’s profile-free Lab auto mode lets you compare profile-free against profile-free, and also see what a measured stock profile changes on top.'],
+  ['Why does Obelisk Calibrated look darker on the ColorChecker frames than on the real photos?',
+    'The outdoor ColorChecker sits on a large sheet of white paper covering most of the frame. Obelisk Calibrated uses frame-mean metering by default, which treats a mostly white frame like an in-camera averaging meter photographing snow and places the average near middle grey (white patch L* around 64 to 77 across the bracket). On normal scenes it lands at normal brightness.'],
+  ['Did you rotate the images before putting them on this page?',
+    'Yes. Several apps exported vertical frames sideways or upside down. We normalised every image’s rotation for the visual grids so you can compare colour and tone directly, and recorded each app’s actual export orientation in the workflow table.'],
+  ['Why are Lightroom and Photoshop plugins not in this test?',
+    'We kept the scope to standalone desktop converters that open camera raw files directly. Negative Lab Pro is represented by its new standalone desktop app rather than the older Lightroom Classic plugin.'],
+  ['Does the Filmomat trial watermark affect SmartConvert’s ColorChecker measurements?',
+    'Each patch was sampled by taking the median pixel value across its inner region, which ignores thin text strokes. Even so, we mark SmartConvert’s numbers with a footnote so the caveat is clear.'],
+];
+
+const strip = (s: string) => s.replace(/<[^>]+>/g, '');
+const url = new URL('/guides/converter-comparison/', SITE.url).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      headline: TITLE,
+      description: DESCRIPTION,
+      author: { '@type': 'Person', name: AUTHOR },
+      publisher: { '@type': 'Organization', name: SITE.publisher, url: SITE.url },
+      datePublished: PUBLISHED,
+      dateModified: UPDATED,
+      mainEntityOfPage: url,
+      image: new URL(`${A}/og-converters.jpg`, SITE.url).href,
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })),
+    },
+  ],
+};
+---
+<Base title={TITLE} description={DESCRIPTION} image={`${A}/og-converters.jpg`} noindex={DRAFT}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <PageHero
+    eyebrow="Guide · Converter comparison"
+    title="Six standalone negative converters on the same roll"
+    lede="We ran one 34-frame roll of Kodak Gold 200 through six standalone desktop converters, including both modes of Obelisk, and exported every frame as each app presented it."
+  >
+    <p class="byline data">{AUTHOR} · {SITE.publisher} · {dateLabel}</p>
+  </PageHero>
+
+  <div class="wrap doc-grid">
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-h">On this page</p>
+      {TOC.map(([id, l]) => <a href={`#${id}`} data-toc={id}>{l}</a>)}
+    </nav>
+
+    <article class="doc">
+      <div class="answer">
+        <p class="answer-k data">Short answer &amp; disclosure</p>
+        <p>
+          We build Obelisk, so read our commentary with that in mind and judge the exports directly
+          below. On one roll of Kodak Gold 200 containing a seven-stop outdoor ColorChecker bracket
+          and everyday scenes, the biggest gap between converters was not sharpness or grain. It
+          was how far skin tones, neutral walls and shadow detail drifted once a frame stopped
+          looking like a balanced mid-grey daylight scene. Across the seven-stop bracket, both
+          Obelisk modes led every accuracy metric: Obelisk Calibrated recorded the lowest
+          chroma-only error (4.76) and tightest neutral grey balance (1.86, less than half any
+          external app), while Obelisk Lab auto recorded the lowest overall exposure-matched ΔE
+          (6.39, skin ΔE 5.27) and was the only mode that kept the black patch near its reference
+          lightness instead of crushing it to pure black or washing it out on overexposure.
+        </p>
+      </div>
+
+      <section id="test">
+        <h2>The roll and rules</h2>
+        <p>
+          Every converter received the same 34 raw files from a single roll of Kodak Gold 200
+          scanned on a Sony A7R IV with an RGB scanning light: a seven-stop outdoor daylight
+          ColorChecker bracket (−3 to +3 stops) plus portraits, indoor mixed lighting and street
+          frames shot on the same strip.
+        </p>
+        <dl class="arms">
+          <dt>Obelisk Calibrated</dt><dd>Measured Kodak Gold 200 profile with a shared film base picked on the roll. Zero per-frame edits.</dd>
+          <dt>Obelisk Lab auto</dt><dd>Obelisk’s profile-free automatic roll mode on the exact same negatives. Zero per-frame edits.</dd>
+          <dt>SmartConvert</dt><dd>Filmomat SmartConvert latest release (trial). Auto-crop failed on several frames and was corrected manually; colour left untouched.</dd>
+          <dt>NLP Desktop</dt><dd>Negative Lab Pro’s standalone desktop app (trial), default roll conversion. Zero per-frame edits.</dd>
+          <dt>FilmLab Desktop</dt><dd>FilmLab Desktop standalone, default automatic conversion. Zero per-frame edits.</dd>
+          <dt>Trichroma Lab</dt><dd>Trichroma Lab standalone, default conversion. Zero per-frame edits.</dd>
+          <dt>EmberFilm</dt><dd>EmberFilm standalone. Out-of-the-box balance was far enough off that we adjusted roll colour balance once so the exports were at least comparable.</dd>
+        </dl>
+        <p class="note">
+          All exports below are shown as each app produced them, with only orientation normalised
+          afterwards so sideways or upside-down exports can be compared fairly by eye. Actual
+          export orientation and crop issues are recorded under <a href="#workflow">Workflow notes</a>.
+        </p>
+      </section>
+
+      <section id="compare">
+        <h2>Interactive comparison</h2>
+        <p>
+          Pick a scene below, then choose any two converters for the side-by-side slider or scan
+          all seven in the strip underneath.
+        </p>
+
+        <div class="cmp-shell" id="cmp-app">
+          <div class="cmp-bar" role="tablist" aria-label="Test scenes">
+            {SCENES.map((s, idx) => (
+              <button type="button" class={`cmp-tab${idx === 0 ? ' on' : ''}`} data-scene={s.slug} data-note={s.note} data-aspect={s.aspect}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+
+          <div class="cmp-pickers">
+            <label>
+              <span class="data">Left</span>
+              <select id="cmp-left">
+                {TOOLS.map((t) => <option value={t.slug} selected={t.slug === 'obelisk-cal'}>{t.name}</option>)}
+              </select>
+            </label>
+            <label>
+              <span class="data">Right</span>
+              <select id="cmp-right">
+                {TOOLS.map((t) => <option value={t.slug} selected={t.slug === 'nlp'}>{t.name}</option>)}
+              </select>
+            </label>
+          </div>
+
+          <div class="cmp-wipe-wrap portrait" id="cmp-wipe-wrap">
+            <div class="cmp-wipe" id="cmp-wipe" style="--p:50%">
+              <img id="cmp-img-right" src={`${A}/portrait_nlp.jpg`} alt="Right converter export" />
+              <div class="cmp-before">
+                <img id="cmp-img-left" src={`${A}/portrait_obelisk-cal.jpg`} alt="Left converter export" />
+              </div>
+              <span class="cmp-tag l" id="cmp-tag-left">Obelisk Calibrated</span>
+              <span class="cmp-tag r" id="cmp-tag-right">NLP Desktop</span>
+              <div class="cmp-line" aria-hidden="true"><span>↔</span></div>
+              <input id="cmp-range" type="range" min="0" max="100" value="50" aria-label="Compare left and right converter" />
+            </div>
+          </div>
+          <p class="cmp-note" id="cmp-note">{SCENES[0].note}</p>
+
+          <div class="cmp-grid" id="cmp-grid">
+            {TOOLS.map((t) => (
+              <button type="button" class="cmp-tile" data-tool={t.slug} title={`Click to load ${t.name} on the right`}>
+                <img src={`${A}/portrait_${t.slug}.jpg`} alt={`${t.name} export`} loading="lazy" />
+                <span>{t.short}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="bracket">
+        <h2>Seven-stop exposure bracket</h2>
+        <p>
+          These strips show the outdoor daylight ColorChecker Classic bracketed from three stops
+          under (−3 EV) to three stops over (+3 EV), converted as part of the same roll with no
+          per-frame adjustments.
+        </p>
+
+        <div class="bstack">
+          <div class="bscale data" aria-hidden="true">
+            <span>−3 EV</span><span>−2 EV</span><span>−1 EV</span><span>0 EV</span><span>+1 EV</span><span>+2 EV</span><span>+3 EV</span>
+          </div>
+          {TOOLS.map((t) => (
+            <figure class="brow">
+              <div class="brow-head">
+                <span class="brow-dot" style={`background:${t.color}`}></span>
+                <strong>{t.name}</strong>
+              </div>
+              <img src={`${A}/bracket_${t.slug}.jpg`} alt={`${t.name} across the seven-stop outdoor daylight ColorChecker bracket`} loading="lazy" />
+            </figure>
+          ))}
+        </div>
+
+        <p>
+          Two failure modes show up immediately across the seven stops. On the underexposed end
+          (−3 and −2 EV), per-frame auto-levelling amplifiers pull sensor noise and base mismatch
+          into strong colour casts: NLP collapses cyan, FilmLab turns muddy teal, and SmartConvert
+          crushes the dark patches. On the overexposed end (+2 and +3 EV), Trichroma loses black
+          density completely (its black patch lifts to L* 49.9, turning the chart into washed-out
+          pastel) and EmberFilm drifts steadily brighter and more cyan.
+        </p>
+
+        <figure class="figure">
+          <div class="chart-box">
+            <svg viewBox={`0 0 ${PW} ${PH}`} role="img" aria-label="Exposure-matched CIEDE2000 colour error across -3 to +3 stops for all seven converters">
+              {[0, 5, 10, 15, 20, 25].map((tick) => (
+                <g>
+                  <line x1={ML} y1={yAt(tick)} x2={PW - MR} y2={yAt(tick)} stroke="#262626" stroke-width="1" />
+                  <text x={ML - 8} y={yAt(tick) + 4} text-anchor="end" fill="#7c7c80" font-size="11" font-family="monospace">{tick}</text>
+                </g>
+              ))}
+              {STOPS.map((ev, i) => (
+                <g>
+                  <line x1={xAt(i)} y1={MT} x2={xAt(i)} y2={PH - MB} stroke="#1f1f1f" stroke-width="1" />
+                  <text x={xAt(i)} y={PH - 12} text-anchor="middle" fill="#9f9fa2" font-size="11" font-family="monospace">
+                    {ev > 0 ? `+${ev}` : `${ev}`} EV
+                  </text>
+                </g>
+              ))}
+              {TOOLS.map((t) => {
+                const vals = SERIES[t.slug];
+                const thick = t.slug.startsWith('obelisk') ? 2.6 : 1.7;
+                const op = t.slug.startsWith('obelisk') ? 1 : 0.78;
+                return (
+                  <g opacity={op}>
+                    <polyline fill="none" stroke={t.color} stroke-width={thick} points={polyFor(vals)} stroke-linejoin="round" stroke-linecap="round" />
+                    {vals.map((v, i) => <circle cx={xAt(i)} cy={yAt(v)} r={t.slug.startsWith('obelisk') ? 3.2 : 2.3} fill={t.color} />)}
+                  </g>
+                );
+              })}
+            </svg>
+            <div class="chart-legend">
+              {TOOLS.map((t) => (
+                <span><i style={`background:${t.color}`}></i>{t.short}</span>
+              ))}
+            </div>
+          </div>
+          <figcaption>
+            Exposure-matched CIEDE2000 colour error (lower is better) across all 24 ColorChecker
+            patches from −3 to +3 EV. Matching linear exposure removes global brightness differences
+            so colour accuracy can be compared directly.
+          </figcaption>
+        </figure>
+
+        <p class="note">
+          <strong>Why Obelisk Calibrated looks darker on the chart strips:</strong> the chart sits
+          on a sheet of white paper filling roughly 85% of the frame. Frame-mean metering treats a
+          mostly white frame the same way an in-camera averaging meter treats snow, placing the
+          white patch at L* 64.4 to 77.3 across the bracket while holding neutral grey cast to
+          1.86 (0.87 at −1 EV). On real scenes without an 85% white backdrop, Obelisk Calibrated
+          lands at normal brightness automatically.
+        </p>
+      </section>
+
+      <section id="results">
+        <h2>Measured colour results</h2>
+        <p>
+          Averaged across all seven stops of the outdoor daylight bracket (09401 to 09407). Lower
+          is better in every error column; the ColorChecker reference white patch sits at L* 95.8
+          and the black patch at L* 21.7.
+        </p>
+        <div class="tscroll">
+          <table class="tbl res">
+            <thead>
+              <tr>
+                <th>Converter</th>
+                <th>Raw ΔE</th>
+                <th>Exp-matched ΔE</th>
+                <th>Chroma ΔE</th>
+                <th>Skin ΔE</th>
+                <th>Grey cast</th>
+                <th>White L*</th>
+                <th>Black L*</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RESULTS.map((r) => (
+                <tr class={r.best ? 'best' : ''}>
+                  <th>{r.name}</th>
+                  <td>{r.raw}</td>
+                  <td>{r.exp}</td>
+                  <td>{r.chr}</td>
+                  <td>{r.skin}</td>
+                  <td>{r.grey}</td>
+                  <td>{r.wl}</td>
+                  <td>{r.bl}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="tnote">
+          * Obelisk Calibrated metered the 85%-white-paper chart frame near middle grey (W L* 64 to
+          77), which raises raw ΔE and pulls the black patch into the toe; its neutral grey cast
+          before exposure scaling was 1.48 (1.86 after scaling), the lowest of all seven modes. †
+          SmartConvert trial exports carry a tiled watermark; patches were sampled with an
+          inner-patch median to reject the text strokes. ‡ EmberFilm had roll-level colour balance
+          adjusted manually before export.
+        </p>
+      </section>
+
+      <section id="scenes">
+        <h2>What shows up on real frames</h2>
+        <p>
+          Chart numbers only matter if they predict what happens on actual photographs from the
+          same roll. Three frames tell most of the story.
+        </p>
+
+        <h3>1. Portrait against a neutral grey wall (09408)</h3>
+        <figure class="figure first">
+          <div class="sgrid">
+            {TOOLS.map((t) => (
+              <div>
+                <img src={`${A}/portrait_${t.slug}.jpg`} alt={`Portrait converted with ${t.name}`} loading="lazy" />
+                <p class="cs-l">{t.short}</p>
+              </div>
+            ))}
+          </div>
+          <figcaption>
+            Same negative, no per-frame retouching. Both Obelisk modes hold natural skin tone and a
+            neutral backdrop. NLP pushes skin towards clipped orange against a teal wall; FilmLab
+            shifts the wall deeper teal and crushes shadow detail under the chin; SmartConvert
+            runs dark and reddish-brown; Trichroma leans yellow-green; EmberFilm stays dark and cyan.
+          </figcaption>
+        </figure>
+
+        <h3>2. White wall and timber table (09413)</h3>
+        <figure class="figure first">
+          <div class="sgrid">
+            {TOOLS.map((t) => (
+              <div>
+                <img src={`${A}/flowers_${t.slug}.jpg`} alt={`Flowers against white wall converted with ${t.name}`} loading="lazy" />
+                <p class="cs-l">{t.short}</p>
+              </div>
+            ))}
+          </div>
+          <figcaption>
+            A plain white wall exposes neutral-balance errors immediately. Obelisk Calibrated,
+            Obelisk Lab auto and FilmLab keep the wall clean; NLP shifts it mint green while
+            over-saturating the flowers; SmartConvert pushes it cool cyan; Trichroma shifts warm;
+            EmberFilm remains heavy teal.
+          </figcaption>
+        </figure>
+
+        <h3>3. Sunlit street with deep shadow (09412)</h3>
+        <figure class="figure first">
+          <div class="sgrid land">
+            {TOOLS.map((t) => (
+              <div>
+                <img src={`${A}/street_${t.slug}.jpg`} alt={`Sunlit street converted with ${t.name}`} loading="lazy" />
+                <p class="cs-l">{t.short}</p>
+              </div>
+            ))}
+          </div>
+          <figcaption>
+            High-contrast daylight tests shadow roll-off and sky hue. FilmLab crushes the shaded
+            cars and pavement into solid black and pushes the sky cyan; SmartConvert holds an
+            overall brown-red cast; NLP clips parts of the sunlit facade and pushes foliage hard.
+            Trichroma keeps gentler highlight roll-off here than NLP or FilmLab. Both Obelisk modes
+            preserve shadow detail on the shaded side of the street without clipping the sunlit
+            building.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="workflow">
+        <h2>Workflow notes</h2>
+        <p>
+          Colour is only half of converting a roll. Running the same 34 frames start to finish
+          highlighted large differences in basic housekeeping: cropping borders, orienting vertical
+          frames and keeping project files reasonable.
+        </p>
+        <div class="tscroll">
+          <table class="tbl wf">
+            <thead>
+              <tr>
+                <th>Converter</th>
+                <th>Auto-crop</th>
+                <th>Auto-rotation</th>
+                <th>Manual fixes</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {WORKFLOW.map((w) => (
+                <tr>
+                  <th>{w.name}</th>
+                  <td>{w.crop}</td>
+                  <td>{w.rotate}</td>
+                  <td>{w.tweaks}</td>
+                  <td>{w.notes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mcards">
+          <div class="mcard">
+            <span class="data">Obelisk · both modes</span>
+            <h3>Calibrated latitude or ready-to-deliver auto</h3>
+            <p>
+              Calibrated delivered the lowest chroma error (4.76) and cleanest neutral grey balance
+              (1.86, under half any external app) across the seven-stop bracket, with natural skin
+              and open shadow latitude on every real frame. Lab auto matched it closely without any
+              stock profile (exposure-matched ΔE 6.39, skin ΔE 5.27) and kept the black patch near
+              its reference lightness across the whole bracket.
+            </p>
+          </div>
+          <div class="mcard">
+            <span class="data">NLP Desktop</span>
+            <h3>Punchy defaults, aggressive contrast</h3>
+            <p>
+              Reads bright and finished on balanced indoor scenes (09411, 09414), and its desktop
+              app removes the Lightroom dependency. The trade-off is heavy shadow crushing (black
+              patch L* 1.0 to 1.4), high skin-tone error (14.88) and teal/mint wall casts.
+            </p>
+          </div>
+          <div class="mcard">
+            <span class="data">Filmomat SmartConvert</span>
+            <h3>Steady mid-bracket, weak auto-crop</h3>
+            <p>
+              Mid-to-overexposed chart frames stayed more consistent than NLP or Trichroma. On this
+              roll, auto-crop failed on several frames and needed manual correction, vertical
+              frames did not auto-rotate, and real scenes carried a dark reddish-brown cast.
+            </p>
+          </div>
+          <div class="mcard">
+            <span class="data">FilmLab Desktop</span>
+            <h3>Reliable rotation, hard shadows</h3>
+            <p>
+              The only non-Obelisk app to orient all 34 frames upright, and it kept the white wall
+              in 09413 clean with the lowest skin ΔE among the external tools (9.54). Its default
+              tone curve crushes shadows heavily on high-contrast scenes and pushes blue skies cyan.
+            </p>
+          </div>
+          <div class="mcard">
+            <span class="data">Trichroma Lab</span>
+            <h3>Gentle highlights at 0 EV, broken latitude &amp; orientation</h3>
+            <p>
+              At normal exposure its highlight roll-off on real scenes (09412, 09421) is smoother
+              than NLP or FilmLab. Across the bracket, overexposed frames washed out severely
+              (black patch L* 49.9), every frame exported rotated or upside down, and the project
+              file reached 1.52 GB for 34 frames.
+            </p>
+          </div>
+          <div class="mcard">
+            <span class="data">EmberFilm</span>
+            <h3>Heavy cyan-dark cast even after colour rescue</h3>
+            <p>
+              Out of the box the roll needed colour balance correction to sit near the other tools,
+              and even afterwards remained roughly a stop and a half dark with a strong cyan cast
+              (grey chroma 13.22) and unrotated verticals.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="method">
+        <h2>How we tested</h2>
+        <dl class="specs">
+          <dt>Film &amp; rig</dt><dd>One 34-frame roll of Kodak Gold 200 scanned on a Sony A7R IV with a Sony E 105 mm f/2.8 macro over an RGB scanning light.</dd>
+          <dt>Bracket</dt><dd>Seven frames of a Calibrite ColorChecker Classic shot in outdoor daylight without tape or borders, bracketed from −3 to +3 stops in one-stop steps (OCT Cal09401 to 09407).</dd>
+          <dt>Real scenes</dt><dd>Portraits, indoor mixed lighting, neutral wall and high-contrast street frames from the exact same strip.</dd>
+          <dt>Scope</dt><dd>Standalone desktop negative converters opening camera raw files directly. Lightroom and Photoshop plugins and general-purpose raw editors were excluded to keep the comparison to one category.</dd>
+          <dt>Exports</dt><dd>Full-resolution sRGB JPEGs exported straight from each app as shown, with two noted interventions: manual crop fixes in SmartConvert where auto-crop missed the frame, and a roll-level colour balance adjustment in EmberFilm.</dd>
+          <dt>Measurements</dt><dd>Each ColorChecker frame was located automatically and sampled by inner-patch median sRGB, converted to CIELAB (D65), and compared against published X-Rite ColorChecker Classic sRGB targets with CIEDE2000. Exposure-matched ΔE scales each frame’s linear RGB by a single scalar fitted to mid-grey patches 20 to 23 so global brightness does not mask hue or saturation accuracy. Chroma ΔE replaces L* with reference L* after exposure matching. Grey cast is mean CIELAB chroma across the six neutral patches.</dd>
+          <dt>Web figures</dt><dd>Normalised to upright orientation and resized for the web without any colour, tone or sharpening edits.</dd>
+        </dl>
+      </section>
+
+      <section id="faq">
+        <h2>Questions</h2>
+        <div class="faq">
+          {FAQ.map(([q, a]) => (
+            <details>
+              <summary>{q}</summary>
+              <p set:html={a} />
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <div class="doc-cta card">
+        <div>
+          <h3>Try both modes on your own scans</h3>
+          <p class="muted">Start with Lab auto on any roll in seconds, or calibrate a stock profile for your light when you want locked consistency across brackets.</p>
+        </div>
+        <a class="btn btn-ghost" href="/guides/why-calibrated/">Why calibration works <span class="arrow">→</span></a>
+      </div>
+    </article>
+  </div>
+</Base>
+
+<script define:vars={{ A, TOOLS }}>
+  // TOC active state
+  const links = [...document.querySelectorAll('[data-toc]')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.dataset.toc === e.target.id));
+  }), { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('.doc > section[id]').forEach((s) => io.observe(s));
+
+  // Interactive scene + converter comparator
+  const toolNames = Object.fromEntries(TOOLS.map((t) => [t.slug, t.name]));
+  let curScene = 'portrait';
+  const leftSel = document.getElementById('cmp-left');
+  const rightSel = document.getElementById('cmp-right');
+  const imgL = document.getElementById('cmp-img-left');
+  const imgR = document.getElementById('cmp-img-right');
+  const tagL = document.getElementById('cmp-tag-left');
+  const tagR = document.getElementById('cmp-tag-right');
+  const wipe = document.getElementById('cmp-wipe');
+  const wipeWrap = document.getElementById('cmp-wipe-wrap');
+  const range = document.getElementById('cmp-range');
+  const noteEl = document.getElementById('cmp-note');
+  const grid = document.getElementById('cmp-grid');
+
+  function syncCompare() {
+    const l = leftSel.value;
+    const r = rightSel.value;
+    imgL.src = `${A}/${curScene}_${l}.jpg`;
+    imgR.src = `${A}/${curScene}_${r}.jpg`;
+    tagL.textContent = toolNames[l] || l;
+    tagR.textContent = toolNames[r] || r;
+    grid.querySelectorAll('.cmp-tile').forEach((btn) => {
+      const ts = btn.dataset.tool;
+      const im = btn.querySelector('img');
+      if (im) im.src = `${A}/${curScene}_${ts}.jpg`;
+      btn.classList.toggle('is-l', ts === l);
+      btn.classList.toggle('is-r', ts === r);
+    });
+  }
+
+  document.querySelectorAll('.cmp-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cmp-tab').forEach((b) => b.classList.remove('on'));
+      btn.classList.add('on');
+      curScene = btn.dataset.scene;
+      noteEl.textContent = btn.dataset.note || '';
+      wipeWrap.classList.toggle('portrait', btn.dataset.aspect === 'portrait');
+      syncCompare();
+    });
+  });
+
+  leftSel.addEventListener('change', syncCompare);
+  rightSel.addEventListener('change', syncCompare);
+  range.addEventListener('input', () => wipe.style.setProperty('--p', `${range.value}%`));
+
+  grid.querySelectorAll('.cmp-tile').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ts = btn.dataset.tool;
+      if (ts === leftSel.value) return;
+      rightSel.value = ts;
+      syncCompare();
+    });
+  });
+  syncCompare();
+</script>
+
+<style>
+  .byline { margin-top: 20px; font-size: 13px; letter-spacing: .04em; }
+  .doc-grid { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); padding-top: 44px; padding-bottom: 88px; }
+  .toc { position: sticky; top: 92px; align-self: start; display: flex; flex-direction: column; gap: 0; }
+  .toc-h { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+  .toc a { color: var(--muted); font-size: 13px; line-height: 1.35; padding: 5px 0 5px 12px; border-left: 2px solid var(--line); text-decoration: none; transition: color .15s, border-color .15s; }
+  .toc a:hover { color: var(--text); }
+  .toc a.on { color: var(--text); border-left-color: var(--amber); }
+  @media (max-width: 900px) { .doc-grid { grid-template-columns: 1fr; padding-top: 32px; } .toc { display: none; } }
+
+  .doc { max-width: 860px; min-width: 0; font-size: 16.5px; }
+  .doc section { padding-bottom: 40px; margin-bottom: 40px; border-bottom: 1px solid var(--line); scroll-margin-top: 92px; }
+  .doc h2 { font-size: clamp(22px, 2.4vw, 28px); margin-bottom: 16px; }
+  .doc h3 { font-size: 17px; margin: 28px 0 12px; }
+  .doc p { color: var(--text-2); }
+  .answer { padding: 20px 22px; margin-bottom: 40px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--cyan); border-radius: 0 var(--r) var(--r) 0; }
+  .answer-k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 8px; }
+  .answer p:last-child { margin: 0; color: var(--text); }
+  .note { font-size: 14.5px; margin-top: 22px; padding: 12px 16px; border-left: 2px solid var(--amber); background: rgba(240,151,63,.05); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+
+  .arms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 16px 0 18px; font-size: 15px; }
+  .arms dt { color: var(--text); font-weight: 600; }
+  .arms dd { margin: 0; color: var(--muted); }
+  @media (max-width: 640px) { .arms { grid-template-columns: 1fr; gap: 2px; } .arms dd { margin-bottom: 8px; } }
+
+  /* Interactive comparator */
+  .cmp-shell { margin-top: 18px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+  .cmp-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .cmp-tab { background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 11px; font-size: 13px; cursor: pointer; font-family: inherit; transition: color .15s, border-color .15s, background .15s; }
+  .cmp-tab:hover { color: var(--text); border-color: var(--line-2); }
+  .cmp-tab.on { color: var(--text); border-color: var(--amber); background: rgba(240,151,63,.12); }
+
+  .cmp-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .cmp-pickers label { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 10px; }
+  .cmp-pickers .data { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .cmp-pickers select { flex: 1; background: transparent; color: var(--text); border: 0; font-size: 14px; font-family: inherit; outline: none; cursor: pointer; }
+  @media (max-width: 600px) { .cmp-pickers { grid-template-columns: 1fr; } }
+
+  .cmp-wipe-wrap { margin: 0 auto; max-width: 100%; }
+  .cmp-wipe-wrap.portrait { max-width: 520px; }
+  .cmp-wipe { position: relative; overflow: hidden; border-radius: var(--r-sm); border: 1px solid var(--line); user-select: none; background: #0c0c0c; }
+  .cmp-wipe > img { width: 100%; display: block; }
+  .cmp-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+  .cmp-before img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cmp-line { position: absolute; top: 0; bottom: 0; left: var(--p); width: 2px; background: rgba(255,255,255,.85); transform: translateX(-1px); pointer-events: none; }
+  .cmp-line span { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 30px; height: 30px; border-radius: 50%; background: rgba(14,14,14,.88); border: 1px solid rgba(255,255,255,.4); color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  .cmp-tag { position: absolute; bottom: 10px; padding: 4px 8px; border-radius: 4px; background: rgba(12,12,12,.78); color: #eee; font-family: var(--mono); font-size: 11px; pointer-events: none; }
+  .cmp-tag.l { left: 10px; }
+  .cmp-tag.r { right: 10px; }
+  .cmp-wipe input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .cmp-note { font-size: 13.5px; color: var(--muted) !important; margin: 10px 0 14px; text-align: center; }
+
+  .cmp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cmp-tile { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 4px; cursor: pointer; text-align: center; display: flex; flex-direction: column; gap: 4px; transition: border-color .15s; }
+  .cmp-tile:hover { border-color: var(--line-2); }
+  .cmp-tile.is-l { border-color: var(--cyan); }
+  .cmp-tile.is-r { border-color: var(--amber); }
+  .cmp-tile img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 2px; display: block; }
+  .cmp-tile span { font-size: 11px; color: var(--text-2); line-height: 1.2; }
+  @media (max-width: 720px) { .cmp-grid { grid-template-columns: repeat(4, 1fr); } }
+
+  /* Bracket strips */
+  .bstack { margin: 20px 0 24px; display: grid; gap: 12px; }
+  .bscale { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 11px; color: var(--muted); padding: 0 2px; }
+  .brow { margin: 0; }
+  .brow-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 13.5px; color: var(--text); }
+  .brow-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .brow img { width: 100%; display: block; border-radius: var(--r-sm); border: 1px solid var(--line); }
+
+  /* SVG chart */
+  .chart-box { padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+  .chart-box svg { width: 100%; height: auto; display: block; }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; font-size: 12px; color: var(--text-2); justify-content: center; }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart-legend i { width: 10px; height: 3px; display: inline-block; border-radius: 2px; }
+
+  /* Scene strips */
+  .sgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .sgrid.land { grid-template-columns: repeat(4, 1fr); }
+  .sgrid img { width: 100%; display: block; border-radius: var(--r-sm); border: 1px solid var(--line); }
+  .cs-l { font-size: 12px; color: var(--text) !important; margin: 6px 0 0; line-height: 1.25; }
+  @media (max-width: 760px) { .sgrid { grid-template-columns: repeat(3, 1fr); } .sgrid.land { grid-template-columns: repeat(2, 1fr); } }
+
+  .figure { margin: 24px 0 0; }
+  .figure.first { margin: 0 0 22px; }
+  .figure + p { margin-top: 20px; }
+  .figure figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+
+  .tscroll { overflow-x: auto; margin: 20px 0 0; border: 1px solid var(--line); border-radius: var(--r); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tbl th, .tbl td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  .tbl tbody tr:last-child th, .tbl tbody tr:last-child td { border-bottom: 0; }
+  .tbl thead th { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); background: var(--surface); white-space: nowrap; }
+  .tbl tbody th { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .tbl.res td { color: var(--text-2); font-family: var(--mono); white-space: nowrap; }
+  .tbl.res tr.best { background: rgba(63,185,80,.06); }
+  .tbl.wf td { color: var(--text-2); font-family: inherit; white-space: normal; min-width: 120px; }
+  .tnote { font-size: 13.5px; margin-top: 10px; color: var(--muted); }
+
+  .mcards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 24px 0 0; }
+  .mcard { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+  .mcard .data { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .mcard h3 { margin: 8px 0 6px; font-size: 15.5px; }
+  .mcard p { font-size: 14px; color: var(--muted); margin: 0; }
+  @media (max-width: 640px) { .mcards { grid-template-columns: 1fr; } }
+
+  .specs { display: grid; grid-template-columns: 140px 1fr; gap: 10px 18px; margin: 18px 0 0; font-size: 15px; }
+  .specs dt { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding-top: 3px; }
+  .specs dd { margin: 0; color: var(--text-2); }
+  @media (max-width: 640px) { .specs { grid-template-columns: 1fr; gap: 4px; } .specs dd { margin-bottom: 10px; } }
+
+  .faq { display: grid; gap: 8px; }
+  .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+  .faq summary { cursor: pointer; padding: 14px 18px; color: var(--text); font-weight: 600; font-size: 15.5px; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; float: right; color: var(--amber); font-family: var(--mono); }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { padding: 0 18px 16px; margin: 0; color: var(--muted); font-size: 15px; }
+
+  .doc-cta { display: flex; gap: 20px; align-items: center; justify-content: space-between; padding: 24px; flex-wrap: wrap; }
+  .doc-cta h3 { margin: 0 0 6px; }
+</style>
