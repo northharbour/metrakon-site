@@ -154,16 +154,19 @@ const ld = {
       <div class="answer">
         <p class="answer-k data">Short answer &amp; disclosure</p>
         <p>
-          We build Obelisk, so read our commentary with that in mind and judge the exports directly
-          below. On one roll of Kodak Gold 200 containing a seven-stop outdoor ColorChecker bracket
-          and everyday scenes, the biggest gap between converters was not sharpness or grain. It
-          was how far skin tones, neutral walls and shadow detail drifted once a frame stopped
-          looking like a balanced mid-grey daylight scene. Across the seven-stop bracket, both
-          Obelisk modes led every accuracy metric: Obelisk Calibrated recorded the lowest
-          chroma-only error (4.76) and tightest neutral grey balance (1.86, less than half any
-          external app), while Obelisk Lab auto recorded the lowest overall exposure-matched ΔE
-          (6.39, skin ΔE 5.27) and was the only mode that kept the black patch near its reference
-          lightness instead of crushing it to pure black or washing it out on overexposure.
+          We build Obelisk, so read our notes with that in mind and judge the exports directly
+          below.
+        </p>
+        <p>
+          On one roll of Kodak Gold 200 (a seven-stop outdoor ColorChecker bracket plus everyday
+          scenes), the biggest gap between converters was how far skin tones, neutral walls and
+          shadow detail drifted once a frame stopped looking like a balanced mid-grey scene.
+        </p>
+        <p>
+          Across the bracket, Obelisk Calibrated had the lowest chroma error (4.76) and cleanest
+          neutral balance (1.86, under half any external app). Obelisk Lab auto had the lowest
+          overall exposure-matched error (ΔE 6.39, skin 5.27) and was the only mode that kept the
+          black patch near its reference lightness rather than crushing or washing it out.
         </p>
       </div>
 
@@ -692,8 +695,9 @@ const ld = {
   .doc h3 { font-size: 17px; margin: 28px 0 12px; }
   .doc p { color: var(--text-2); }
   .answer { padding: 20px 22px; margin-bottom: 40px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--cyan); border-radius: 0 var(--r) var(--r) 0; }
-  .answer-k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 8px; }
-  .answer p:last-child { margin: 0; color: var(--text); }
+  .answer-k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 10px; }
+  .answer p:not(.answer-k) { margin: 0 0 11px; color: var(--text); }
+  .answer p:last-child { margin-bottom: 0; }
   .note { font-size: 14.5px; margin-top: 22px; padding: 12px 16px; border-left: 2px solid var(--amber); background: rgba(240,151,63,.05); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
 
   .arms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 16px 0 18px; font-size: 15px; }
