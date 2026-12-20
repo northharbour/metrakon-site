@@ -1,0 +1,421 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import LabAutoComp from '../../components/LabAutoComp.astro';
+import FrontierComp from '../../components/FrontierComp.astro';
+import { SITE } from '../../site';
+
+const TITLE = 'What a calibrated film profile does, and when auto conversion is still better';
+const DESCRIPTION =
+  'How measured stock profiles differ from per-frame camera-scan plugins and minilab scanners like ' +
+  'the Fujifilm Frontier, and where profile-free conversion remains the practical choice.';
+const AUTHOR = 'Ben Hurren';
+const PUBLISHED = '2026-12-20';
+const UPDATED = '2026-12-20';
+const dateLabel = new Date(PUBLISHED).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const TOC = [
+  ['what', 'What a profile contains'],
+  ['auto', 'How per-frame converters work'],
+  ['scanners', 'What Frontiers actually did'],
+  ['limits', 'Where calibration falls short'],
+  ['together', 'Running both engines'],
+  ['summary', 'Comparison'],
+  ['faq', 'Questions'],
+];
+
+const FAQ = [
+  [
+    'Is a calibrated profile the same thing as a Lightroom preset or LUT?',
+    'A preset or LUT adjusts an image after inversion. An Obelisk profile runs during the inversion itself. It stores measured neutral curves and a colour unmixing matrix for one film stock on one scanning rig, so the negative is decoded through that measurement before any grading sliders touch it.',
+  ],
+  [
+    'Will calibrating different stocks make them all look the same?',
+    'Calibration aligns neutral greys and corrects dye crosstalk between the film and camera sensor. Each stock keeps its own contrast curve, highlight roll-off, grain structure and colour response. Per-frame auto converters are more likely to flatten stock differences because they stretch each frame toward a similar average.',
+  ],
+  [
+    'If calibrated profiles are more consistent, why does Obelisk include Lab auto?',
+    'Expired film, heat-damaged rolls, poor processing and uncalibrated stocks do not follow fresh film curves. For those rolls, estimating the neutral axis directly from the roll in front of you gives a better starting point than forcing a fresh profile onto degraded dyes.',
+  ],
+  [
+    'Do I have to photograph a colour chart for every film stock?',
+    'No. Lab auto works on any colour negative, black and white, or slide roll with no chart. You can also translate an existing set of calibrated profiles to your own camera and light using a single reference frame. Shooting your own bracketed chart roll is optional, and takes one roll per stock if you want a native calibration for your rig.',
+  ],
+  [
+    'How does this differ from Negative Lab Pro or other per-frame converters?',
+    'Per-frame converters read each negative’s histogram and estimate channel bounds and white balance from the picture itself. That works well on balanced daylight scenes, but strongly coloured scenes such as sunsets or tungsten interiors can skew the estimate and cause adjacent frames to drift. A calibrated profile applies the same measured inverse to every frame on the roll.',
+  ],
+  [
+    'What happens if I change my backlight or camera?',
+    'A profile characterizes the film stock together with the light source and camera sensor that scanned it. Changing either one requires a new calibration or a one-frame rig translation. Obelisk stores profiles per rig and flags a roll if its clear-film base no longer matches the profile’s light.',
+  ],
+];
+
+const strip = (s: string) => s.replace(/<[^>]+>/g, '');
+const url = new URL('/guides/why-calibrated/', SITE.url).href;
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      headline: TITLE,
+      description: DESCRIPTION,
+      author: { '@type': 'Person', name: AUTHOR },
+      publisher: { '@type': 'Organization', name: SITE.publisher, url: SITE.url },
+      datePublished: PUBLISHED,
+      dateModified: UPDATED,
+      mainEntityOfPage: url,
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQ.map(([q, a]) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: strip(a) },
+      })),
+    },
+  ],
+};
+---
+<Base title={TITLE} description={DESCRIPTION}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <PageHero
+    eyebrow="Guide · Calibration"
+    title="What a calibrated film profile actually does"
+    lede="Camera-scan converters usually guess the film’s colour balance from each frame’s histogram. Measuring the film stock on your rig solves a different part of the problem, and comes with its own tradeoffs."
+  />
+
+  <div class="wrap doc-grid">
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-h">On this page</p>
+      {TOC.map(([id, l]) => <a href={`#${id}`} data-toc={id}>{l}</a>)}
+    </nav>
+
+    <article class="doc">
+      <p class="meta data">By {AUTHOR} · {dateLabel}</p>
+
+      <div class="answer">
+        <p class="answer-k data">Summary</p>
+        <p>
+          Per-frame negative converters infer colour balance and contrast from each picture, which
+          works on average daylight scenes but struggles with sunsets, artificial light and
+          consistency across a roll. A calibrated profile measures the film stock on your backlight
+          and camera once, using a bracketed colour chart, and applies that fixed inverse to every
+          frame. It gives better scene accuracy and roll consistency on fresh, known stocks; for
+          expired, badly processed or uncalibrated film, a roll-level auto engine is still the
+          better starting point.
+        </p>
+      </div>
+
+      <section id="what">
+        <h2>What a profile contains</h2>
+        <p>
+          A camera scan of a colour negative records three overlapping systems at once: the
+          spectrum of the backlight, the cyan, magenta and yellow dyes in the film (plus its orange
+          masking couplers), and the colour filters on the camera sensor. Because the film’s three
+          layers have different contrast curves in the shadows and highlights, a simple channel
+          inversion leaves nonlinear colour shifts across the tonal range. At the same time, dye
+          absorption bands overlap with the camera’s broader RGB filters, which mixes colour
+          information between channels.
+        </p>
+        <p>
+          To build a profile, Obelisk reads a ColorChecker photographed across several exposure
+          stops on that stock and scanned on the target rig. From those scans it stores two
+          measurements:
+        </p>
+        <div class="mcards">
+          <div class="mcard">
+            <span class="data">Neutral fingerprint</span>
+            <h3>Per-channel curves across density</h3>
+            <p>
+              The grey patches map which scan RGB values correspond to neutral grey from thin
+              shadows to dense highlights. Subtracting that measured curve removes crossover casts,
+              such as green shadows paired with magenta highlights, without touching a white-balance
+              slider.
+            </p>
+          </div>
+          <div class="mcard">
+            <span class="data">Colour matrix</span>
+            <h3>Spectral dye unmixing</h3>
+            <p>
+              The coloured patches fit a 3×3 density transform that separates overlapping dye and
+              sensor responses while leaving neutrals unchanged. Skin tones, reds and greens recover
+              their separation without global saturation boosts.
+            </p>
+          </div>
+        </div>
+        <figure class="figure">
+          <div class="pair">
+            <img src="/assets/fp_fingerprint.svg" alt="Measured per-channel neutral density fingerprint for Kodak Gold 200" loading="lazy" />
+            <img src="/assets/fp_matrix.svg" alt="Fitted colour unmixing matrix acting on each hue" loading="lazy" />
+          </div>
+          <figcaption>
+            A production Kodak Gold 200 profile. Left: each channel’s measured deviation from
+            neutral across density (dashed curves show the same stock’s aged response). Right: the
+            3×3 colour matrix’s shift on each hue while holding the grey axis fixed.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="auto">
+        <h2>How per-frame converters work</h2>
+        <p>
+          Most camera-scan software, including Lightroom plugins such as Negative Lab Pro, converts
+          negatives without knowing the stock’s measured curves. Instead, the converter inspects
+          each frame’s histogram, sets bright and dark endpoints per channel, and shifts the balance
+          until the image sits near neutral.
+        </p>
+        <p>
+          The difficulty is that a single negative does not contain enough information to tell film
+          colour apart from scene colour. A warm sunset, a tungsten-lit dining room, a dense pine
+          forest and an uncalibrated orange mask all push the red and yellow channels in the same
+          direction. When an algorithm stretches each frame toward grey, golden-hour light cools
+          down and mixed interiors lose their atmosphere.
+        </p>
+        <p>
+          The same mechanism causes frame-to-frame drift on a roll. If a brightly coloured wall or a
+          patch of sky enters one shot, the histogram shifts and the converter chooses a slightly
+          different balance for the person standing in front of it. Exposure errors compound the
+          problem: underexposed and overexposed frames sit on different parts of the film’s curved
+          toe and shoulder, so linear channel adjustments leave different casts at different
+          exposures.
+        </p>
+        <p>
+          A calibrated profile keeps scene content out of the inversion step. Every frame on the
+          roll runs through the same measured curves and matrix after the roll’s clear-film base is
+          subtracted. Warm light stays warm, cool shade stays cool, and consecutive frames start
+          from the same baseline.
+        </p>
+      </section>
+
+      <section id="scanners">
+        <h2>What classic lab scanners actually did</h2>
+        <p>
+          Dedicated minilab scanners such as the Fujifilm Frontier SP3000 and Noritsu HS-1800 are
+          often cited as proof that automatic scanning is all you need. In practice, they were built
+          around stock characterization first.
+        </p>
+        <p>
+          Fujifilm and Noritsu measured individual film stocks on their own fixed lamps and CCD
+          sensors to build per-stock film channels (often selected automatically from the roll’s DX
+          code). Those tables already knew the stock’s dye curves and colour matrices before a
+          frame was analysed. Only after passing through that stock channel did the scanner apply
+          moderate scene-balance density and colour corrections, followed by a photographic print
+          curve and an operator’s Y/M/C/D nudges.
+        </p>
+        <p>
+          That layered design explains why Frontier scans look consistent across 36 frames in a way
+          generic histogram inverters struggle to reproduce. Obelisk follows the same principle on
+          camera-scan hardware, keeping full-resolution RAW files and non-destructive grading.
+        </p>
+        <figure class="figure">
+          <FrontierComp />
+          <figcaption>
+            The same negatives scanned on a Fujifilm Frontier and camera-scanned through Obelisk’s
+            calibrated pipeline. Switch frames below to compare skin tones, shadow transition and
+            roll consistency.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="limits">
+        <h2>Where calibration falls short</h2>
+        <p>
+          Measured profiles have clear physical advantages on fresh, known stocks, but they are not
+          the right answer for every roll that comes across a light table. Four practical limits
+          show up quickly in real lab and home use.
+        </p>
+        <p>
+          <strong>Expired, heat-damaged or badly processed film.</strong> A fresh calibration
+          assumes the negative still behaves like the chart roll it was measured from. Film stored
+          warm for a decade develops extra base fog and uneven dye loss; pushing it through a fresh
+          profile can leave heavier shadow casts than estimating the roll directly. Obelisk’s
+          de-aging slider handles moderate latent-image fade, while severely degraded rolls usually
+          convert cleaner on Lab auto.
+        </p>
+        <p>
+          <strong>Unknown or one-off stocks.</strong> Few photographers want to burn a bracketed
+          chart roll before trying a single roll of a re-spooled or experimental emulsion. Without a
+          capable profile-free mode or shared rig-translated profiles, calibration becomes extra
+          work before you see a single frame.
+        </p>
+        <p>
+          <strong>Unflattering mixed lighting.</strong> An accurate profile reproduces what hit the
+          film, including green fluorescent office tubes or green foliage bounce on skin. Under
+          awkward artificial light, a mild scene-balancing pass can produce a usable frame faster
+          than strict colorimetric accuracy, which then needs manual white-balance grading.
+        </p>
+        <p>
+          <strong>Sensitivity to scanning setup.</strong> Because a profile anchors to a fixed
+          backlight and camera response, stray room light, a changed LED temperature or a clipped
+          clear-film rebate shows up directly as a colour cast. Per-frame auto tools hide small setup
+          errors by stretching each frame, at the cost of roll consistency.
+        </p>
+      </section>
+
+      <section id="together">
+        <h2>Running both engines</h2>
+        <p>
+          Because neither approach covers every roll cleanly on its own, Obelisk ships two separate
+          engines. Known, fresh stocks run through their calibrated profile, where fixed physics
+          keeps scene light and roll matching intact. Unknown, expired or uncalibrated rolls run
+          through Lab auto, which pools neutral evidence across the whole roll and scales back its
+          colour correction when a single strong hue fills the frame.
+        </p>
+        <figure class="figure">
+          <LabAutoComp />
+          <figcaption>
+            The same RAW scans converted with their measured stock profile (left) and with Obelisk’s
+            profile-free Lab auto (right), both with zero manual adjustments.
+          </figcaption>
+        </figure>
+        <p class="note">
+          Individual frames can also be switched between Calibrated and Lab auto without changing
+          the rest of the roll, which helps when a single frame suffers from heavy mixed lighting or
+          a light leak.
+        </p>
+      </section>
+
+      <section id="summary">
+        <h2>Comparison</h2>
+        <div class="tscroll">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Scene light</th>
+                <th>Roll consistency</th>
+                <th>Dye separation</th>
+                <th>Expired / unknown film</th>
+                <th>Setup required</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Per-frame auto</th>
+                <td>Often neutralised</td>
+                <td>Varies per frame</td>
+                <td>Channel-stretch estimate</td>
+                <td>Good</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <th>Obelisk Lab auto</th>
+                <td>Held back on single-hue scenes</td>
+                <td>High (pooled across roll)</td>
+                <td>Estimated per roll</td>
+                <td>Strong</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <th>Obelisk Calibrated</th>
+                <td>Preserved as shot</td>
+                <td>Fixed across the roll</td>
+                <td>Measured 3×3 matrix</td>
+                <td>Use de-aging or Lab auto</td>
+                <td>Chart once or rig translation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>Questions</h2>
+        <div class="faq">
+          {FAQ.map(([q, a]) => (
+            <details>
+              <summary>{q}</summary>
+              <p set:html={a} />
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <div class="card doc-cta">
+        <div>
+          <h3>Test both engines on your own scans</h3>
+          <p class="muted">
+            Lab auto works immediately on any negative; calibration takes one bracketed roll or a
+            single reference frame.
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-ghost" href="/how-it-works/">How it works <span class="arrow">→</span></a>
+          <a class="btn btn-primary" href="/download/">Download trial <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </article>
+  </div>
+</Base>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  const secs = links.map((a) => document.getElementById(a.dataset.toc!)).filter(Boolean) as HTMLElement[];
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => {
+      if (e.isIntersecting) {
+        links.forEach((a) => a.classList.toggle('on', a.dataset.toc === e.target.id));
+      }
+    });
+  }, { rootMargin: '-18% 0px -70% 0px' });
+  secs.forEach((s) => io.observe(s));
+</script>
+
+<style>
+  .meta { font-size: 12.5px; color: var(--muted); margin: 0 0 22px; }
+
+  .doc-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); padding-top: 56px; padding-bottom: 110px; align-items: start; }
+  .toc { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 2px; }
+  .toc-h { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 10px; }
+  .toc a { font-size: 13.5px; color: var(--muted); padding: 6px 0 6px 12px; border-left: 1px solid var(--line); text-decoration: none; transition: color .15s, border-color .15s; }
+  .toc a:hover, .toc a.on { color: var(--text); border-left-color: var(--amber); }
+  @media (max-width: 900px) { .doc-grid { grid-template-columns: 1fr; padding-top: 32px; } .toc { display: none; } }
+
+  .doc { max-width: 860px; min-width: 0; font-size: 16.5px; }
+  .doc section { padding-bottom: 40px; margin-bottom: 40px; border-bottom: 1px solid var(--line); scroll-margin-top: 92px; }
+  .doc h2 { font-size: clamp(22px, 2.4vw, 28px); margin-bottom: 16px; }
+  .doc h3 { font-size: 17px; margin: 28px 0 8px; }
+  .doc p { color: var(--text-2); }
+  .doc p strong { color: var(--text); }
+  .answer { padding: 20px 22px; margin-bottom: 40px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--cyan); border-radius: 0 var(--r) var(--r) 0; }
+  .answer-k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 8px; }
+  .answer p:last-child { margin: 0; color: var(--text); }
+  .mcards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 24px 0; }
+  .mcard { padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+  .mcard .data { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .mcard h3 { margin: 8px 0 6px; font-size: 16px; }
+  .mcard p { font-size: 14.5px; color: var(--muted); margin: 0; }
+  @media (max-width: 640px) { .mcards { grid-template-columns: 1fr; } }
+
+  .figure { margin: 26px 0 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pair img { width: 100%; display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+  @media (max-width: 680px) { .pair { grid-template-columns: 1fr; } }
+  .figure + p { margin-top: 20px; }
+  .figure figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+  .note { font-size: 14.5px; margin-top: 22px; padding: 12px 16px; border-left: 2px solid var(--amber); background: rgba(240,151,63,.05); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+
+  .tscroll { overflow-x: auto; margin: 18px 0 0; border: 1px solid var(--line); border-radius: var(--r); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tbl th, .tbl td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+  .tbl tbody tr:last-child th, .tbl tbody tr:last-child td { border-bottom: 0; }
+  .tbl thead th { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); background: var(--surface); white-space: nowrap; }
+  .tbl tbody th { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .tbl td { color: var(--text-2); }
+
+  .faq { display: grid; gap: 8px; }
+  .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+  .faq summary { cursor: pointer; padding: 14px 18px; color: var(--text); font-weight: 600; font-size: 15.5px; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; float: right; color: var(--amber); font-family: var(--mono); }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { padding: 0 18px 16px; margin: 0; color: var(--muted); font-size: 15px; }
+
+  .doc-cta { display: flex; gap: 20px; align-items: center; justify-content: space-between; padding: 24px; flex-wrap: wrap; }
+  .doc-cta h3 { margin: 0 0 6px; }
+</style>
