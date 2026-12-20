@@ -7,8 +7,8 @@ const payload = JSON.stringify({ TOOLS, SETS, STOCK_ORDER });
 <Base title="Compared with Negative Lab Pro, FilmLab and SmartConvert" description="One exposure bracket and a set of real scenes, converted from identical RAW files by Obelisk, FilmLab, Negative Lab Pro and SmartConvert.">
   <PageHero
     eyebrow="Comparison"
-    title="Same RAW files. Four converters."
-    lede="One exposure bracket — the same scene shot seven times, from several stops under to several stops over — scanned once and converted by four tools. Read along a row: the differences within a row are what that tool would do across an ordinary roll."
+    title="Same RAW files, four converters."
+    lede="One exposure bracket (the same scene shot seven times, from three stops under to three stops over) scanned once and converted by four tools. Read along a row to see how each tool behaves as exposure changes across a roll."
   />
 
   <div class="wrap cmp" data-cmp={payload}>
@@ -26,7 +26,7 @@ const payload = JSON.stringify({ TOOLS, SETS, STOCK_ORDER });
     </section>
 
     <section class="cmp-sec">
-      <div class="cmp-head"><h2>Inspect a frame</h2><span class="muted small">Switch tools — the image swaps in place, so differences show as a flicker. Keys: ←/→ frames, ↑/↓ tools.</span></div>
+      <div class="cmp-head"><h2>Inspect a frame</h2><span class="muted small">Switch tools to swap the image in place and spot colour or density shifts. Keys: ←/→ frames, ↑/↓ tools.</span></div>
       <div class="viewer" data-viewer="bracket">
         <div class="seg vtools" role="group" aria-label="Tool" data-vtools></div>
         <div class="vstage"><img data-vimg alt="Comparison frame" decoding="async" /></div>

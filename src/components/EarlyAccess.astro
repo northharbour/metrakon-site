@@ -8,10 +8,10 @@ const { mode = 'early' } = Astro.props as { mode?: 'early' | 'contact' };
 const hasEndpoint = !!SITE.formEndpoint;
 const provider = SITE.formProvider.name;
 const T = mode === 'contact'
-  ? { subject: 'Obelisk enquiry', button: 'Send', done: 'Thanks — we’ll get back to you soon.',
+  ? { subject: 'Obelisk enquiry', button: 'Send', done: 'Thanks, we’ll get back to you soon.',
       note: 'Used only to reply to you about Obelisk.' }
   : { subject: 'Obelisk early access', button: 'Request early access',
-      done: 'Thanks — you’re on the list. We’ll be in touch before release.',
+      done: 'Thanks, you’re on the list. We’ll be in touch before release.',
       note: 'Used only to contact you about Obelisk. No newsletter unless you ask.' };
 ---
 <form class="ea" method="POST" action={hasEndpoint ? SITE.formEndpoint : undefined}
@@ -54,7 +54,7 @@ const T = mode === 'contact'
       if (data.get('_gotcha')) return;
       if (!f.action || f.getAttribute('action') === null) {
         const mail = f.dataset.mail;
-        if (!mail) { msg.textContent = 'Sign-up is not open yet — check back soon.'; return; }
+        if (!mail) { msg.textContent = 'Sign-up is not open yet. Check back soon.'; return; }
         const body = [...data.entries()].filter(([k]) => k !== '_gotcha').map(([k, v]) => `${k}: ${v}`).join('\n');
         location.href = `mailto:${mail}?subject=${encodeURIComponent(f.dataset.subject || 'Obelisk')}&body=${encodeURIComponent(body)}`;
         return;

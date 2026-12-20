@@ -25,7 +25,7 @@ export const SETS: Record<StockKey, {
     samples: ['06553', '06555', '06556', '06559', '06563', '06577', '06582', '06583', '06585', '06587'],
     stats: [
       ['1', 'Obelisk median brightness spread (8-bit levels) over the normal and over-exposed frames of this bracket. The levelling is automatic.'],
-      ['8–29', 'The same spread in the other tools — even with density matched by hand where the tool allows it.'],
+      ['8–29', 'The same spread in the other tools, even with density matched by hand where the tool allows it.'],
       ['+8 → −14', 'Negative Lab Pro’s mean R−G balance swings from warm on under-exposed frames to cool on over-exposed ones. Obelisk holds within 8 levels of neutral across the bracket.'],
     ],
   },
@@ -38,7 +38,7 @@ export const SETS: Record<StockKey, {
     samples: null,
     stats: [
       ['13', 'Obelisk median brightness spread (8-bit levels) over the normal and over-exposed frames. The levelling is automatic.'],
-      ['42–56', 'The same spread in the other tools — even with density matched by hand where the tool allows it.'],
+      ['42–56', 'The same spread in the other tools, even with density matched by hand where the tool allows it.'],
       ['warm → cool', 'Per-image estimation drifts colour with exposure: Negative Lab Pro’s balance swings from warm (mean R−G +15) to cool (−4) along the bracket. Obelisk’s holds one direction.'],
     ],
   },

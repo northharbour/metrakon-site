@@ -23,10 +23,10 @@ const released = one?.date ?? rel?.date;
   <PageHero
     eyebrow="Download"
     title={`Try Obelisk free for ${days} days.`}
-    lede="Standalone app for macOS and Windows — no Lightroom or account needed. Drop in a roll of camera-scanned RAWs and convert immediately with Lab auto, or calibrate your own stocks. Every feature works in the trial except export."
+    lede="Standalone app for macOS and Windows, with no Lightroom or account required. Open a folder of camera-scanned RAWs and convert immediately with Lab auto, or calibrate your own stocks. Every feature works in the trial except export."
   >
     {SITE.stage === 'released' && (
-      <p class="buy-line"><a href="/pricing/">Buy a licence</a> — Personal is €99 once, incl. VAT.</p>
+      <p class="buy-line"><a href="/pricing/">Buy a licence</a> (Personal is €99 once, incl. VAT).</p>
     )}
   </PageHero>
 
@@ -88,7 +88,7 @@ const released = one?.date ?? rel?.date;
                 roll workflow</li>
               <li>Scans and grading stay on your computer</li>
             </ul>
-            <p class="lic">Export — TIFF and JPEG files and contact sheets — needs a licence.
+            <p class="lic">Export (TIFF and JPEG files and contact sheets) requires a licence.
               After {days} days Obelisk asks for one. Load it in Help → Licence…; your rolls
               and grading are kept.
               {SITE.stage === 'released'

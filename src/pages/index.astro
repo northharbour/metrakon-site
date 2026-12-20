@@ -31,28 +31,28 @@ const primary = trialAvailable ? { href: '/download/', label: 'Download free tri
   : SITE.stage === 'released' ? { href: '/pricing/', label: 'Get Obelisk' }
   : { href: '/pricing/#early-access', label: 'Request early access' };
 const secondary = SITE.stage === 'released' && trialAvailable
-  ? { href: '/pricing/', label: 'Personal licence — €99' }
+  ? { href: '/pricing/', label: 'Personal licence (€99)' }
   : { href: '#consistency', label: 'See it on a real roll' };
 
 const FEATURES = [
-  { k: 'No catalogue lock-in', d: 'Point Obelisk at your folders of RAW scans. Every grading decision is saved beside the files in the roll folder — archive a roll and reopen it years later exactly as you left it.' },
-  { k: 'Automatic roll base', d: 'The film base is read from the clear film between frames and agreed across the whole roll. When frames disagree, the roll is flagged ◈ check instead of quietly guessed.' },
-  { k: 'Automatic orientation', d: 'A local model turns portrait and upside-down frames the right way up while the roll converts. Nothing leaves your computer, and manual rotations are never overridden.' },
-  { k: 'Live GPU grading', d: 'Temp, Tint, Density, Contrast and Fine-tune tone & curve edits render on the GPU as you drag, using the exact same maths as the export path. Copy, paste, apply to roll and undo are instant.' },
-  { k: 'Live metering box', d: 'Keep sprocket holes or wide film borders in frame without throwing off exposure or blacks. Drag a metering region inside the picture, preview live, and apply it across the roll — automatically rotated for portrait and landscape frames.' },
-  { k: 'Print tone & clean indoor WB', d: 'Soft non-clipping shadow compression, natural highlight roll-off and an interactive 4-point curve, paired with exposure-domain white balance that cools warm indoor tungsten shots without turning shadows magenta.' },
-  { k: 'Grain limit', d: 'Holds back grain enlargement in thin shadows and night frames without blurring edges or shifting tones and colour.' },
-  { k: 'Background export', d: 'Export 16-bit TIFF or JPEG while you keep reviewing, with sharpening, despeckle and optional film borders. Files carry an sRGB profile, film stock, roll name and your copyright tags.' },
-  { k: 'Scanning rigs', d: 'A rig pairs one camera and one light. Profiles belong to the rig they were calibrated on, and switching rig never alters a roll you have already converted.' },
-  { k: 'Film stock map', d: 'Name a folder “02 Gold 200” and Obelisk picks the matching profile from a plain-text map. Unrecognised stocks wait for you to choose — never guessed.' },
-  { k: 'Exposure contact sheets', d: 'A darkroom-style contact sheet printed at one fixed grade, with each frame marked over or under — useful for checking your camera’s metering across a roll.' },
+  { k: 'No catalogue lock-in', d: 'Point Obelisk at your folders of RAW scans. Every grading decision is written beside the files in the roll folder, so an archived roll reopens years later exactly as you left it.' },
+  { k: 'Automatic roll base', d: 'The film base is sampled from the clear film between frames and agreed across the roll. When frames disagree, the roll is flagged ◈ check instead of silently guessed.' },
+  { k: 'Automatic orientation', d: 'A local model rotates portrait and upside-down frames upright during conversion. Nothing leaves your computer, and manual rotations are preserved.' },
+  { k: 'Live GPU grading', d: 'Temp, Tint, Density, Contrast and Fine-tune curve edits render on the GPU as you drag, using the same maths as full-resolution export. Copy, paste, apply to roll and undo run instantly.' },
+  { k: 'Live metering box', d: 'Keep sprocket holes or wide film borders in frame without throwing off exposure or blacks. Drag a metering region inside the picture, preview live, and apply it across the roll, rotated automatically for portrait and landscape frames.' },
+  { k: 'Print tone & clean indoor WB', d: 'Soft black-anchor compression, smooth highlight roll-off and an interactive 4-point curve, paired with exposure-domain white balance that cools warm indoor tungsten shots without shifting shadows magenta.' },
+  { k: 'Grain limit', d: 'Holds back grain amplification in thin shadows and night frames without blurring edges or shifting colour.' },
+  { k: 'Background export', d: 'Export 16-bit TIFF or JPEG while you keep reviewing, with luminance sharpening, shadow chroma cleanup and optional film borders. Files carry an sRGB profile, film stock, roll name and your copyright tags.' },
+  { k: 'Scanning rigs', d: 'A rig pairs one camera and one light. Profiles belong to the rig they were calibrated on, and switching rig leaves previously converted rolls untouched.' },
+  { k: 'Film stock map', d: 'Name a folder “02 Gold 200” and Obelisk picks the matching profile from a plain-text map. Unrecognised stocks wait for you to choose instead of guessing.' },
+  { k: 'Exposure contact sheets', d: 'A darkroom-style contact sheet printed at one fixed grade, with each frame marked over or under to check camera metering across a roll.' },
   { k: 'Black & white and virtual copies', d: 'A dedicated monochrome pipeline for B&W negatives, slide film support, and virtual copies when you want two grades of the same frame.' },
 ];
 
 const FLAGS = [
   { chip: '⚠ 17% clip', c: 'var(--red)', t: 'Scan too bright', d: 'Raw channels are checked for clipping before anything else. Clipped highlights cannot be recovered, so Obelisk tells you immediately to rescan darker.' },
-  { chip: '⚠ 42%', c: 'var(--violet)', t: 'Scan too dim', d: 'Measures scan level against the calibrated target and tells you how many stops to raise before shadow noise and colour separation suffer.' },
-  { chip: '▲ +1.4', c: 'var(--yellow)', t: 'Film over- or under-exposed', d: 'Measured in density from the negative itself — kept separate from camera-scan mistakes so you know whether it was the shot or the scan.' },
+  { chip: '⚠ 42%', c: 'var(--violet)', t: 'Scan too dim', d: 'Measures scan level against the calibrated target and reports how many stops to raise before shadow noise and colour separation suffer.' },
+  { chip: '▲ +1.4', c: 'var(--yellow)', t: 'Film over- or under-exposed', d: 'Measured in density from the negative itself and kept separate from camera-scan errors, so you can tell whether the camera or the scan was off.' },
   { chip: '⚠ light', c: 'var(--yellow)', t: 'Wrong scanning light', d: 'Each roll’s base signature is compared with the calibration light and flagged in the roll header if the light changed.' },
   { chip: 'f/2.8 ≠ f/5.6', c: 'var(--yellow)', t: 'Wrong lens setting', d: 'The calibration aperture is stored with the profile and checked against each scan’s EXIF.' },
 ];
@@ -82,10 +82,9 @@ const LAB_POINTS = [
         <p class="eyebrow">Standalone film negative conversion · macOS &amp; Windows</p>
         <h1 class="h-display">Lab-grade film conversion, on your desktop.</h1>
         <p class="lede hero-lede">
-          Obelisk converts camera-scanned negatives to consistent positives across a whole roll —
-          with no Lightroom and no subscription. Start straight out of the box with Lab auto, or
-          calibrate your favourite film stocks once for repeatable, Frontier-like colour on every
-          roll.
+          Obelisk converts camera-scanned negatives to consistent positives across a whole roll on
+          macOS and Windows, with no Lightroom plugin or subscription. Start immediately with Lab
+          auto, or calibrate your regular stocks once for repeatable colour across every roll.
         </p>
         <div class="hero-cta">
           <a class="btn btn-primary" href={primary.href}>{primary.label} <span class="arrow">→</span></a>
@@ -99,7 +98,7 @@ const LAB_POINTS = [
       </div>
       <div class="hero-app">
         <AppWindow />
-        <p class="caption">Interactive preview of Obelisk with real exports across seven film stocks. Every image is rendered at the settings shown — nothing retouched outside Obelisk.</p>
+        <p class="caption">Interactive preview of Obelisk with real exports across seven film stocks. Every image is rendered at the settings shown, with no retouching outside Obelisk.</p>
       </div>
     </div>
   </section>
@@ -107,10 +106,10 @@ const LAB_POINTS = [
   <!-- ============ SPEC STRIP ============ -->
   <section class="specs">
     <div class="wrap specs-in">
-      <div class="spec-item"><div class="n data">Lab auto</div><p>Convert colour rolls immediately on white or RGB light — no calibration needed.</p></div>
+      <div class="spec-item"><div class="n data">Lab auto</div><p>Convert colour rolls immediately on white or RGB light with no calibration needed.</p></div>
       <div class="spec-item"><div class="n data">1 <small>level</small></div><p>Brightness spread across a 7-exposure Vision 250D bracket. Per-frame tools: 8–29.</p></div>
-      <div class="spec-item"><div class="n data">5 <small>min</small></div><p>Optional one-time calibration per stock and light for locked-in roll consistency.</p></div>
-      <div class="spec-item"><div class="n data">€99 <small>once</small></div><p>Personal licence with a year of updates. No Adobe subscription, zero cloud uploads.</p></div>
+      <div class="spec-item"><div class="n data">5 <small>min</small></div><p>Optional one-time calibration per stock and light for fixed roll consistency.</p></div>
+      <div class="spec-item"><div class="n data">€99 <small>once</small></div><p>Personal licence with a year of updates. No Adobe subscription and no cloud uploads.</p></div>
     </div>
   </section>
 
@@ -121,8 +120,8 @@ const LAB_POINTS = [
         <p class="eyebrow">Next to a Frontier</p>
         <h2 class="h-section">The same negatives, scanned both ways.</h2>
         <p class="lede">
-          Four frames from one roll of Kodak Gold 200 — scanned on a Fujifilm Frontier at a lab,
-          and camera-scanned and converted in Obelisk.
+          Four frames from one roll of Kodak Gold 200, scanned on a Fujifilm Frontier at a lab and
+          camera-scanned and converted in Obelisk.
         </p>
       </div>
       <FrontierComp />
@@ -140,11 +139,11 @@ const LAB_POINTS = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Out of the box · Lab auto</p>
-        <h2 class="h-section">Drop in a roll. Convert without calibrating.</h2>
+        <h2 class="h-section">Convert a roll with no calibration.</h2>
         <p class="lede">
-          You don’t need a colour chart to get started. Switch any roll to Lab auto and Obelisk
-          converts it through an engine modelled on how a Fujifilm Frontier or Noritsu sets up a
-          negative — shipping with generic film data for both white and RGB scanning lights.
+          You do not need a colour chart to start. Switch any roll to Lab auto and Obelisk converts
+          it through a roll-level engine modelled on how minilab printers balance a negative,
+          shipping with generic film data for white and RGB scanning lights.
         </p>
       </div>
       <LabAutoComp />
@@ -172,12 +171,12 @@ const LAB_POINTS = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Measured calibration</p>
-        <h2 class="h-section">Calibrate your favourite stocks once. Get identical rolls every time.</h2>
+        <h2 class="h-section">Calibrate a stock once for consistent rolls.</h2>
         <p class="lede">
-          Most negative converters read each frame’s histogram and guess a balance, so colour and
-          brightness drift from shot to shot. When you want exact repeatability on the stocks you
-          shoot most, calibrate once on your camera and light — Obelisk measures how the film
-          behaves and converts every future roll through that measurement.
+          Most negative converters read each frame’s histogram and estimate a balance, so colour
+          and brightness shift from shot to shot. When you want repeatable colour on the stocks you
+          shoot regularly, calibrate once on your camera and light. Obelisk measures the film’s
+          response and converts every future roll through that measurement.
         </p>
       </div>
       <ol class="steps">
@@ -189,7 +188,7 @@ const LAB_POINTS = [
         <li class="card">
           <span class="step-n data">02</span>
           <h3>Measure the roll</h3>
-          <p>The film base is measured from the clear film between frames and subtracted in density space. The orange mask and scanning light cancel cleanly — per roll, not guessed per frame.</p>
+          <p>The film base is sampled from the clear film between frames and subtracted in density space. The orange mask and scanning light cancel per roll instead of being guessed per frame.</p>
         </li>
         <li class="card">
           <span class="step-n data">03</span>
@@ -198,8 +197,8 @@ const LAB_POINTS = [
         </li>
         <li class="card">
           <span class="step-n data">04</span>
-          <h3>Print, don’t edit</h3>
-          <p>Brightness works like a minilab or darkroom enlarger: one density control through a fixed print curve with blacks anchored. Adjusting a frame feels like printing it.</p>
+          <h3>Grade by print density</h3>
+          <p>Brightness works like a minilab or darkroom enlarger: one density control through a fixed print curve with blacks anchored, so tonal balance stays predictable as you lighten or darken a frame.</p>
         </li>
       </ol>
       <div class="fig-row">
@@ -212,7 +211,10 @@ const LAB_POINTS = [
           <figcaption><span class="data">Colour matrix</span> Where the fitted correction moves each hue. A fit that fails its quality gates is refused, not applied.</figcaption>
         </figure>
       </div>
-      <p><a class="btn btn-ghost" href="/how-it-works/">Read the full method <span class="arrow">→</span></a></p>
+      <p style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-ghost" href="/guides/why-calibrated/">Why calibrated profiles? <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href="/how-it-works/">Read the full method <span class="arrow">→</span></a>
+      </p>
     </div>
   </section>
 
@@ -223,12 +225,12 @@ const LAB_POINTS = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Consistency</p>
-        <h2 class="h-section">Seven exposures. One rendering.</h2>
+        <h2 class="h-section">Seven exposures on one baseline.</h2>
         <p class="lede">
-          The same scene shot seven times, from several stops under to several stops over, scanned
-          once and converted from identical RAW files. A converter anchored to the film renders
-          them nearly alike. One that estimates per image drifts — and that drift is what happens
-          across an ordinary roll.
+          The same scene photographed seven times, from three stops under to three stops over,
+          scanned once and converted from identical RAW files. A converter anchored to the film
+          renders the exposures close together; per-frame estimation drifts with exposure, which is
+          the same drift that shows up across an ordinary roll.
         </p>
       </div>
       <BracketDemo />
@@ -241,11 +243,11 @@ const LAB_POINTS = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Roll workflow</p>
-        <h2 class="h-section">A roll is one decision, not thirty-six.</h2>
+        <h2 class="h-section">Built around whole rolls.</h2>
         <p class="lede">
-          Obelisk is designed around whole rolls of film rather than single-image editing. Point it
-          at a folder of scans, choose Lab auto or a calibrated profile, and the roll arrives
-          cropped, upright and levelled — ready to review and export.
+          Obelisk handles film as rolls rather than isolated images. Open a folder of scans, choose
+          Lab auto or a calibrated profile, and the roll arrives cropped, upright and levelled for
+          review and export.
         </p>
       </div>
       <div class="feat-grid">
@@ -325,13 +327,14 @@ const LAB_POINTS = [
       </div>
       <div class="prose">
         <p class="lede">
-          Expired film doesn’t just fade. Shadows drift magenta while highlights drift teal — a
-          colour cast that bends with density, which no white-balance slider can fix.
+          Aged film shifts unevenly across the tonal range: shadows drift magenta while highlights
+          drift teal. Because the cast bends with density, a single white-balance slider cannot
+          remove both ends at once.
         </p>
         <p class="muted">
-          Obelisk calibrates the same stock fresh and aged, and records how ageing bends each
+          Obelisk calibrates the same stock fresh and aged and records how ageing bends each
           channel. One per-roll control applies that shift in reverse, bringing shadows and
-          highlights back to neutral together instead of trading one cast for another.
+          highlights back to neutral together.
         </p>
         <a href="/how-it-works/#aged">How de-aging works →</a>
       </div>
@@ -345,20 +348,20 @@ const LAB_POINTS = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Who it’s for</p>
-        <h2 class="h-section">Built in a working lab, for anyone serious about scanning film.</h2>
+        <h2 class="h-section">Built in a working lab, for home rigs and scanning stations.</h2>
       </div>
       <div class="who">
         <div class="card who-card">
           <h3>Film photographers</h3>
-          <p>Scanning your own rolls on a camera rig and tired of fighting colour casts frame by frame — or paying a monthly Adobe subscription just to invert negatives.</p>
+          <p>For photographers scanning on a camera rig who want consistent rolls without per-frame colour fighting or a Lightroom subscription.</p>
         </div>
         <div class="card who-card">
           <h3>Film labs &amp; archives</h3>
           <p>Digitising customer rolls or collections at volume. Consistent output across operators, watched-folder intake, scan QC flags and roll-level sidecar archiving.</p>
         </div>
         <div class="card who-card not">
-          <h3>What it isn’t</h3>
-          <p>A general photo editor or phone scanner. Obelisk focuses on fast, repeatable RAW negative conversion; export 16-bit TIFF or JPEG whenever you want to retouch elsewhere.</p>
+          <h3>Scope</h3>
+          <p>Obelisk is a dedicated RAW negative converter rather than a general photo editor. Export 16-bit TIFF or JPEG whenever you want to retouch elsewhere.</p>
         </div>
       </div>
     </div>
@@ -386,9 +389,8 @@ const LAB_POINTS = [
         <>
           <h2 class="h-section">Try it on your own rolls.</h2>
           <p class="lede">
-            Run Obelisk free for {SITE.trialDays} days on macOS or Windows — no Lightroom, no
-            account, no calibration required to start. Every feature works in the trial except
-            export.
+            Run Obelisk free for {SITE.trialDays} days on macOS or Windows with no account or
+            calibration required. Every feature works in the trial except export.
           </p>
           <div class="hero-cta">
             <a class="btn btn-primary" href="/download/">Download free trial <span class="arrow">→</span></a>

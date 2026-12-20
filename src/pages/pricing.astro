@@ -38,7 +38,7 @@ const FAQ = [
   ['Which platforms does it run on?', 'Windows 10 and 11, 64-bit, and macOS 14 or later on Apple silicon (M1 and later).'],
   ...(trialAvailable ? [['Can I try it first?', `Yes. Obelisk runs free for ${SITE.trialDays} days from its first launch, with every feature except export. Download it from the Download page.`]] : []),
   ['Which cameras work?', 'Obelisk reads RAW files from most current camera bodies. The camera is part of the calibration, so a profile is made for the camera and light you actually scan with.'],
-  ['Do I need an RGB light source?', 'No. White light — an LED panel or light table — works in both Lab auto and calibrated mode. Narrowband RGB extracts somewhat more colour separation from the same negative, and separate red, green and blue exposures (trichrome) more again; Obelisk merges those into one raw file per frame.'],
+  ['Do I need an RGB light source?', 'No. White light (an LED panel or light table) works in both Lab auto and calibrated mode. Narrowband RGB extracts somewhat more colour separation from the same negative, and separate red, green and blue exposures (trichrome) more again; Obelisk merges those into one raw file per frame.'],
   ['What do I need to calibrate a film stock?', 'A standard colour chart, one roll of the stock to photograph it on in a one-stop bracket, and about five minutes once it is developed. Once per stock and light source.'],
   ['Which films are supported?', 'Colour negative (C-41 and ECN-2) and black & white negative. Slide film (E-6) converts too, in Lab auto or through a slide profile calibrated from one chart frame. Slide support is new: so far it has been tested on one stock, Ektachrome E100, scanned with white light.'],
   ['Do my images leave my computer?', 'No. Conversion and automatic orientation run entirely on your machine. Your images are never uploaded.'],
@@ -93,7 +93,7 @@ const FAQ = [
     <p class="wrap plans-note muted small">
       Prices include VAT. Personal licences arrive by email within one working day
       (<a href="/licence-terms/">licence terms</a>).
-      {trialAvailable && <> Not sure yet? <a href="/download/">Try Obelisk free for {SITE.trialDays} days</a> — every feature except export.</>}
+      {trialAvailable && <> Not sure yet? <a href="/download/">Try Obelisk free for {SITE.trialDays} days</a> (every feature except export).</>}
     </p>
   )}
 

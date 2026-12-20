@@ -52,10 +52,10 @@ export const PLANS: Plan[] = [
 
 // True of every licence, whatever the tier. Shown before release too.
 export const INCLUDED = [
-  'Standalone macOS & Windows app — no Lightroom or Adobe subscription required',
-  'Lab auto — Frontier/Noritsu-modelled conversion with no calibration needed',
+  'Standalone macOS & Windows app (no Lightroom or Adobe subscription required)',
+  'Lab auto conversion modelled on minilab printers, with no calibration needed',
   'Calibrated conversion for colour negative (C-41, ECN-2), black & white and slide',
-  'Calibration tools — build profiles for your own stocks and light',
+  'Calibration tools to build profiles for your own stocks and light',
   'Scanning rigs, film stock map and automatic roll base',
   'Scan quality control and exposure contact sheets',
   'Local automatic orientation and live GPU grading with background export',

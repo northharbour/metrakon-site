@@ -41,37 +41,36 @@ const LAB_STAGES = [
       <section id="problem">
         <h2>The problem with estimating</h2>
         <p>
-          Most negative conversion works from the image: it reads each frame’s statistics —
-          white point, black point, average colour — and estimates a correction. That approach
-          fails in exactly the situations that fill real rolls.
+          Most negative conversion works from the image: it reads each frame’s statistics (white
+          point, black point and average colour) and estimates a correction. That approach fails in
+          the situations that fill real rolls.
         </p>
         <ul class="points">
-          <li><strong>Scenes without neutral content drift.</strong> A red room, a forest, a sunset — average-to-grey logic reads the scene itself as a colour cast and corrects it away.</li>
-          <li><strong>Mis-exposed frames are corrected toward the wrong target.</strong> Over-exposed frames come out bright and desaturated; night shots get lifted to grey.</li>
-          <li><strong>Frame-by-frame analysis drifts frame by frame.</strong> Two photos taken seconds apart render differently because something in the scene changed the histogram.</li>
+          <li><strong>Scenes without neutral content drift.</strong> On a red room, a forest or a sunset, average-to-grey logic reads the scene itself as a colour cast and corrects it away.</li>
+          <li><strong>Mis-exposed frames move toward the wrong target.</strong> Over-exposed frames come out bright and desaturated; night shots get lifted to grey.</li>
+          <li><strong>Frame-by-frame analysis drifts across a roll.</strong> Two photos taken seconds apart render differently when a coloured wall or patch of sky changes the histogram.</li>
         </ul>
         <p>
           A calibrated roll has no per-image auto-balance. Every frame converts through a fixed,
-          measured calibration, so a result can be reproduced exactly — frame to frame, roll to
-          roll, operator to operator. For film with no calibration, Obelisk has a separate
-          engine that does estimate, the way a lab printer does: <a href="#lab-auto">Lab auto</a>.
-          For a comparison against per-frame converters and Frontier or Noritsu scanners,
-          including where auto conversion still wins, see <a href="/guides/why-calibrated/">What a
-          calibrated film profile actually does</a>.
+          measured calibration, so results repeat from frame to frame, roll to roll and operator to
+          operator. For film with no calibration, Obelisk includes a separate engine modelled on
+          minilab printers: <a href="#lab-auto">Lab auto</a>. For a comparison against per-frame
+          converters and Frontier or Noritsu scanners, including where auto conversion still wins,
+          see <a href="/guides/why-calibrated/">What a calibrated film profile actually does</a>.
         </p>
       </section>
 
       <section id="measures">
         <h2>What Obelisk measures</h2>
         <p>
-          A short calibration session — a colour chart photographed on one roll of the stock,
-          bracketed in one-stop steps — captures how that film responds on your light and your
+          A short calibration session (a colour chart photographed on one roll of the stock,
+          bracketed in one-stop steps) captures how that film responds on your light and your
           camera.
         </p>
         <div class="mcards">
-          <div class="mcard"><span class="data">Fingerprint</span><h3>Neutral at every density</h3><p>Dozens of measured points along each channel’s response, across ±3 stops. Grey reads grey in the shadows, midtones and highlights — removing the casts that a single white balance move can never fix.</p></div>
+          <div class="mcard"><span class="data">Fingerprint</span><h3>Neutral at every density</h3><p>Dozens of measured points along each channel’s response, across ±3 stops. Grey reads grey in the shadows, midtones and highlights, removing casts that a single white-balance move cannot fix.</p></div>
           <div class="mcard"><span class="data">Matrix</span><h3>Gated colour correction</h3><p>The chart’s colour patches fit a cross-channel correction for the overlap between the film’s dyes and the camera’s filters. It must preserve neutrals and pass statistical quality gates, or it is not used.</p></div>
-          <div class="mcard"><span class="data">Base</span><h3>The film’s own zero</h3><p>Each roll’s unexposed base is measured from the clear film between frames, agreed across the roll, and subtracted in density space. The orange mask and the scan light cancel exactly.</p></div>
+          <div class="mcard"><span class="data">Base</span><h3>The film’s own zero</h3><p>Each roll’s unexposed base is measured from the clear film between frames, agreed across the roll, and subtracted in density space. The orange mask and the scan light cancel out.</p></div>
           <div class="mcard"><span class="data">Exposure</span><h3>Arithmetic, not guesswork</h3><p>On a negative, an exposure error is a uniform density offset. It is removed with a gain that preserves colour ratios, placing every frame at the same print density.</p></div>
         </div>
         <figure class="figure">
@@ -80,12 +79,12 @@ const LAB_STAGES = [
             <img src="/assets/fp_matrix.svg" alt="Fitted colour correction acting on each hue" loading="lazy" />
           </div>
           <figcaption>
-            From a production calibration (Kodak Gold 200) — the instrument’s own readouts.
-            Left: the neutral axis of the measured fingerprint — how far each channel deviates
-            from neutral at every density, fitted through the calibration points; dashed curves
-            are the same stock’s measured <em>aged</em> response. Right: the fitted colour
-            correction as its action on each hue — the dashed ring is the uncorrected input, each
-            arrow is where the correction moves that hue.
+            From a production calibration (Kodak Gold 200), rendered from Obelisk’s own readouts.
+            Left: the neutral axis of the measured fingerprint showing how far each channel
+            deviates from neutral at every density; dashed curves show the same stock’s measured
+            <em>aged</em> response. Right: the fitted colour correction acting on each hue, where
+            the dashed ring is the uncorrected input and each arrow shows where the matrix moves
+            that hue.
           </figcaption>
         </figure>
       </section>
@@ -94,10 +93,10 @@ const LAB_STAGES = [
         <h2>Density is the control</h2>
         <p>
           Brightness works the way a printer or minilab handles it: as print density. One control
-          moves the frame through a fixed print tone curve with soft, non-clipping black-anchor
-          compression and natural highlight roll-off — no hard black clipping, no re-fitted
-          histogram. A density change on screen behaves like an exposure change at the enlarger,
-          so contrast and colour hold while the frame gets lighter or darker.
+          moves the frame through a fixed print tone curve with soft black-anchor compression and
+          smooth highlight roll-off, with no hard black clipping and no re-fitted histogram. A
+          density change on screen behaves like an exposure change at the enlarger, so contrast and
+          colour hold while the frame gets lighter or darker.
         </p>
         <p>
           White balance works in the film’s exposure domain rather than adding flat offsets across
@@ -124,27 +123,27 @@ const LAB_STAGES = [
       <section id="aged">
         <h2>Aged film, measured</h2>
         <p>
-          Aged film — expired stock, or exposed rolls that waited years for development — does
-          not simply fade. Its colour balance shifts unevenly across the tonal range: shadows
-          drift toward magenta while highlights drift toward teal. Because the error bends with
-          density, no white-balance move can remove it. Auto-balancing converters average the
-          two casts against each other and leave both in the frame.
+          Aged film (expired stock, or exposed rolls that waited years for development) shifts
+          unevenly across the tonal range: shadows drift toward magenta while highlights drift
+          toward teal. Because the error bends with density, a single white-balance move cannot
+          remove it. Auto-balancing converters average the two casts against each other and leave
+          both in the frame.
         </p>
         <p>
-          Obelisk calibrates the same stock twice — once fresh, and once from film deliberately
-          aged before development — capturing how ageing bends each channel’s response at every
-          density. The correction is a single per-roll control: zero is the fresh calibration,
-          and raising it applies the measured ageing shift in reverse until the roll’s neutrals
-          line up. Shadows and highlights return to neutral together, because the correction
-          follows the same curve the ageing did.
+          Obelisk calibrates the same stock twice, once fresh and once from film aged before
+          development, capturing how ageing bends each channel’s response at every density. The
+          correction is a single per-roll control: zero is the fresh calibration, and raising it
+          applies the measured ageing shift in reverse until the roll’s neutrals line up. Shadows
+          and highlights return to neutral together, because the correction follows the same curve
+          the ageing did.
         </p>
       </section>
 
       <section id="light">
         <h2>Scanning light, measured at the sensor</h2>
         <p>
-          Cameras apply large white-balance gains to raw data before you see anything — on our
-          body, ×2.6 on red and ×1.6 on blue. A light that looks balanced on the camera’s
+          Cameras apply large white-balance gains to raw data before showing a preview (on our
+          body, ×2.6 on red and ×1.6 on blue). A light that looks balanced on the camera’s
           histogram or in Capture One can leave red and blue well short of the sensor’s range.
           Tuning the light against raw, gain-free sensor values fills every channel, which leaves
           headroom for dense film and dense frames.
@@ -152,7 +151,7 @@ const LAB_STAGES = [
         <div class="stats">
           <div><span class="data">34% → 89%</span><p>Raw red level at clear film base, before and after tuning</p></div>
           <div><span class="data">×2.6 · ×1.6</span><p>White-balance gains on red and blue, applied before any histogram or clipping warning</p></div>
-          <div><span class="data">4.58 → 4.74</span><p>Measured white density — red now resolves to the top of its range</p></div>
+          <div><span class="data">4.58 → 4.74</span><p>Measured white density: red now resolves to the top of its range</p></div>
         </div>
         <figure class="figure">
           <Wipe before="/assets/comp/light_daylight.jpg" after="/assets/comp/light_sensor.jpg"
@@ -166,8 +165,8 @@ const LAB_STAGES = [
           (trichrome), because calibration is measured for whichever light you actually use, and
           a white-light profile is as consistent across a roll as an RGB one. Measured on the
           same negatives scanned all three ways, a single RGB exposure resolved 13–26% more
-          separation between colours than white light, and separate exposures 65% more — so RGB
-          extracts more, but white light is a perfectly workable start.
+          separation between colours than white light, and separate exposures 65% more. RGB
+          extracts more colour, while white light remains a solid baseline.
         </p>
         <p>
           Separate exposures take three frames per negative, and Obelisk merges them: right-click
@@ -180,9 +179,9 @@ const LAB_STAGES = [
         <p class="note">
           One rule holds regardless: a profile belongs to a rig, the camera and light it was
           calibrated on, as well as a film stock, and separate exposures count as a light of
-          their own. Scanning the same stock on a different rig means one more five-minute chart
-          session — and Obelisk flags a roll whose base signature doesn’t match its profile’s
-          light, or whose camera is not the active rig’s.
+          their own. Scanning the same stock on a different rig takes one five-minute chart
+          session (or a one-frame rig translation), and Obelisk flags a roll whose base signature
+          does not match its profile’s light or active camera.
         </p>
       </section>
 
@@ -196,9 +195,8 @@ const LAB_STAGES = [
         </ol>
         <p>
           Profiles export as files: back them up, or rebuild one from its stored chart
-          measurements when the fitting improves — without rescanning. Obelisk lists the
-          profiles of the rig that is active, so a lab with two scanning stations keeps a rig
-          for each.
+          measurements when the fitting improves without rescanning. Obelisk lists the profiles of
+          the rig that is active, so a lab with two scanning stations keeps a rig for each.
         </p>
         <p>
           A profile made on one rig does not fit the scans of another as it is. To carry a set
@@ -226,7 +224,7 @@ const LAB_STAGES = [
           profile.
         </p>
         <p>
-          It shares only the scanning side with the calibrated engine — RAW decoding, crop, film
+          It shares only the scanning side with the calibrated engine: RAW decoding, crop, film
           base, rotation, dust removal, rig calibration and export. None of the calibrated
           conversion runs on a Lab auto roll.
         </p>
