@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { join, sep } from 'node:path';
 
 // Served from the custom domain in public/CNAME, so the site lives at the root.
-const SITE = 'https://image.northharbourinstruments.com';
+const SITE = 'https://obeliskfilm.com';
 
 // sitemap.xml from the built pages: every page except the 404 and any page marked noindex
 // (drafts), so a new page is listed without touching this. public/robots.txt points here.

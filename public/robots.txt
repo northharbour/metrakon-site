@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://image.northharbourinstruments.com/sitemap.xml
+Sitemap: https://obeliskfilm.com/sitemap.xml

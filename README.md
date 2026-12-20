@@ -1,7 +1,7 @@
 # Obelisk website
 
 Marketing site for Obelisk, built with [Astro](https://astro.build) and deployed to GitHub Pages
-at `image.northharbourinstruments.com` (see `public/CNAME`).
+at `obeliskfilm.com` (see `public/CNAME`).
 
 ```bash
 npm install

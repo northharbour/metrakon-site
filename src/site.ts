@@ -3,7 +3,7 @@
 export const SITE = {
   name: 'Obelisk',
   publisher: 'North Harbour Instruments',
-  url: 'https://image.northharbourinstruments.com',
+  url: 'https://obeliskfilm.com',
   description:
     'Standalone film negative conversion for macOS and Windows with no Lightroom dependency. ' +
     'Built in a working film lab, with out-of-the-box Lab auto and measured stock calibration.',
