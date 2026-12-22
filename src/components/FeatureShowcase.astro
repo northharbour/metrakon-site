@@ -1,0 +1,416 @@
+---
+// Three interactive before/after feature graphics built from real Obelisk exports:
+// 1. Auto dust detection & removal (DustNet v2 on a Lanzarote Kodak Gold 200 RGB scan)
+// 2. Live metering box (Naples sunset Kodak Gold 200 RGB scan with full film border)
+// 3. Half-frame (diptych) split metering (illustrated with two Italy Kodak Gold 200 frames)
+import dustData from '../../public/assets/features/dust_spots.json';
+import meterData from '../../public/assets/features/meter_box.json';
+import splitData from '../../public/assets/features/split_meta.json';
+
+type DustSpot =
+  | { pts: number[][]; r: number }
+  | { x: number; y: number; r: number };
+
+const dustSpots = dustData.spots as DustSpot[];
+const hairCount = dustSpots.filter((s): s is { pts: number[][]; r: number } => 'pts' in s).length;
+const speckCount = dustSpots.length - hairCount;
+
+const boxRect = (b: number[], w: number, h: number) => ({
+  x: +(b[0] * w).toFixed(1),
+  y: +(b[1] * h).toFixed(1),
+  w: +((b[2] - b[0]) * w).toFixed(1),
+  h: +((b[3] - b[1]) * h).toFixed(1),
+});
+
+const mRect = boxRect(meterData.box, meterData.w, meterData.h);
+const sSingle = boxRect(splitData.single_box, splitData.w, splitData.h);
+const sLeft = boxRect(splitData.left_box, splitData.w, splitData.h);
+const sRight = boxRect(splitData.right_box, splitData.w, splitData.h);
+const barX = +(splitData.bar_x * splitData.w).toFixed(1);
+
+const corners = (r: { x: number; y: number; w: number; h: number }) => [
+  [r.x, r.y],
+  [r.x + r.w, r.y],
+  [r.x, r.y + r.h],
+  [r.x + r.w, r.y + r.h],
+];
+---
+
+<div class="fs-list">
+  <!-- ============ 1. AUTO DUST DETECTION & REMOVAL ============ -->
+  <article class="fs-card card">
+    <div class="fs-media">
+      <div class="fs-wipe fs-wipe-sq" data-fsw="42" data-show-markers="true" tabindex="0" role="slider"
+           aria-label="Compare: Original scan with dust and Obelisk DustNet v2 auto-cleaned"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"
+           style={`aspect-ratio:${dustData.w}/${dustData.h}`}>
+        <img src="/assets/features/dust_after.jpg"
+             alt="Lanzarote dunes Kodak Gold 200 after Obelisk DustNet v2 automatic dust and hair removal"
+             loading="lazy" decoding="async" />
+        <div class="fs-top" style="clip-path:inset(0 58% 0 0)">
+          <img src="/assets/features/dust_before.jpg"
+               alt="Lanzarote dunes Kodak Gold 200 scan before dust removal, with visible hairs and dust specks"
+               loading="lazy" decoding="async" />
+          <svg class="fs-ov fs-dust-ov" viewBox={`0 0 ${dustData.w} ${dustData.h}`} preserveAspectRatio="none" aria-hidden="true">
+            {dustSpots.map((s) => {
+              if ('pts' in s) {
+                const d = s.pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${(x * dustData.w).toFixed(1)},${(y * dustData.h).toFixed(1)}`).join(' ');
+                const sw = Math.max(12, +(s.r * Math.max(dustData.w, dustData.h) * 3.4).toFixed(1));
+                return (
+                  <g>
+                    <path d={d} fill="none" stroke="rgba(230,145,56,0.34)" stroke-width={sw} stroke-linecap="round" stroke-linejoin="round" />
+                    <path d={d} fill="none" stroke="#f0a84c" stroke-width="2.2" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+                );
+              }
+              const cx = +(s.x * dustData.w).toFixed(1);
+              const cy = +(s.y * dustData.h).toFixed(1);
+              const r = Math.max(16, +(s.r * Math.max(dustData.w, dustData.h) * 2.6).toFixed(1));
+              return (
+                <g>
+                  <circle cx={cx} cy={cy} r={r} fill="rgba(230,145,56,0.14)" stroke="#f0a84c" stroke-width="2.2" stroke-dasharray="5 4" />
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <div class="fs-handle" style="left:42%"><span>‹ ›</span></div>
+        <button type="button" class="tag fs-tag l" data-jump="100">Before · {dustSpots.length} detected</button>
+        <button type="button" class="tag fs-tag r" data-jump="0">DustNet v2 cleaned</button>
+      </div>
+      <div class="fs-bar">
+        <label class="fs-toggle">
+          <input type="checkbox" checked data-toggle-markers />
+          <span>Show detected markers ({hairCount} hairs, {speckCount} specks)</span>
+        </label>
+        <span class="fs-hint">Drag to wipe</span>
+      </div>
+    </div>
+
+    <div class="fs-copy">
+      <p class="eyebrow">Auto dust detection &amp; removal</p>
+      <h3 class="h-sub">Spots and hairs flagged or cleaned automatically.</h3>
+      <p>
+        A local neural model (<strong>DustNet v2</strong>, trained on 500+ real lab rolls) finds
+        both pinpoint dust specks and curved hairs without touching film grain or scene detail.
+        Nothing leaves your machine.
+      </p>
+      <p class="muted">
+        Choose how it fits your workflow: <strong>Flag dusty frames</strong> on convert so you can
+        review amber markers before cleaning, <strong>Auto-clean</strong> every frame silently, or
+        run <strong>Flag roll</strong> / <strong>Clean roll</strong> on demand.
+      </p>
+      <div class="fs-chips">
+        <span class="chip" style="color:var(--amber)">• {dustSpots.length} flagged</span>
+        <span class="chip">Hair-brush inpainting</span>
+        <span class="chip">100% local ONNX</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ 2. LIVE METERING BOX ============ -->
+  <article class="fs-card card fs-rev">
+    <div class="fs-media">
+      <div class="fs-wipe" data-fsw="46" tabindex="0" role="slider"
+           aria-label="Compare: Full-frame metering skewed by film border and Obelisk live metering box inside the picture"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="46"
+           style={`aspect-ratio:${meterData.w}/${meterData.h}`}>
+        <img src="/assets/features/meter_boxed.jpg"
+             alt="Naples sunset Kodak Gold 200 with full film border metered cleanly using Obelisk live metering box"
+             loading="lazy" decoding="async" />
+        <svg class="fs-ov fs-after-ov" viewBox={`0 0 ${meterData.w} ${meterData.h}`} preserveAspectRatio="none" aria-hidden="true">
+          <rect x={mRect.x} y={mRect.y} width={mRect.w} height={mRect.h}
+                fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="5" />
+          <rect x={mRect.x} y={mRect.y} width={mRect.w} height={mRect.h}
+                fill="none" stroke="#57bfd2" stroke-width="2.5" stroke-dasharray="10 7" />
+          {corners(mRect).map(([cx, cy]) => (
+            <rect x={cx - 6} y={cy - 6} width="12" height="12" rx="2" fill="#57bfd2" stroke="#0e0e10" stroke-width="2" />
+          ))}
+        </svg>
+        <div class="fs-top" style="clip-path:inset(0 54% 0 0)">
+          <img src="/assets/features/meter_full.jpg"
+               alt="Naples sunset Kodak Gold 200 metered across the full scan including film border and holder edge"
+               loading="lazy" decoding="async" />
+        </div>
+        <div class="fs-handle" style="left:46%"><span>‹ ›</span></div>
+        <button type="button" class="tag fs-tag l" data-jump="100">Full scan metered</button>
+        <button type="button" class="tag fs-tag r" data-jump="0">Live metering box</button>
+      </div>
+      <div class="fs-bar">
+        <span class="fs-meta">Kodak Gold 200 · real scan with edge rebate kept in frame</span>
+        <span class="fs-hint">Drag to wipe</span>
+      </div>
+    </div>
+
+    <div class="fs-copy">
+      <p class="eyebrow">Live metering box</p>
+      <h3 class="h-sub">Keep film borders and sprockets without skewing exposure.</h3>
+      <p>
+        When black film edges, sprocket holes or a bright holder gap stay inside the crop, full-frame
+        metering pulls the scene dark or lifts the blacks. Drag Obelisk’s metering box inside the
+        picture and watch the conversion rebalance live on the GPU.
+      </p>
+      <p class="muted">
+        Apply the box across the whole roll in one click — Obelisk rotates it automatically for
+        portrait and landscape frames so borders stay consistent from frame 1 to 36.
+      </p>
+      <div class="fs-chips">
+        <span class="chip" style="color:var(--cyan)">Live GPU preview</span>
+        <span class="chip">Apply to roll</span>
+        <span class="chip">Auto-rotates per frame</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ 3. HALF-FRAME SPLIT METERING ============ -->
+  <article class="fs-card card">
+    <div class="fs-media">
+      <div class="fs-wipe" data-fsw="42" tabindex="0" role="slider"
+           aria-label="Compare: Single meter on a half-frame diptych and Obelisk split metering with independent left and right boxes"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="42"
+           style={`aspect-ratio:${splitData.w}/${splitData.h}`}>
+        <img src="/assets/features/split_dual.jpg"
+             alt="Half-frame diptych balanced with independent left and right Obelisk split metering boxes"
+             loading="lazy" decoding="async" />
+        <svg class="fs-ov fs-after-ov" viewBox={`0 0 ${splitData.w} ${splitData.h}`} preserveAspectRatio="none" aria-hidden="true">
+          <!-- Off-centre divider guide -->
+          <line x1={barX} y1="24" x2={barX} y2={splitData.h - 24} stroke="rgba(230,145,56,0.75)" stroke-width="2" stroke-dasharray="6 6" />
+          <!-- Left meter box -->
+          <rect x={sLeft.x} y={sLeft.y} width={sLeft.w} height={sLeft.h}
+                fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="5" />
+          <rect x={sLeft.x} y={sLeft.y} width={sLeft.w} height={sLeft.h}
+                fill="none" stroke="#57bfd2" stroke-width="2.5" stroke-dasharray="10 7" />
+          {corners(sLeft).map(([cx, cy]) => (
+            <rect x={cx - 5.5} y={cy - 5.5} width="11" height="11" rx="2" fill="#57bfd2" stroke="#0e0e10" stroke-width="2" />
+          ))}
+          <!-- Right meter box -->
+          <rect x={sRight.x} y={sRight.y} width={sRight.w} height={sRight.h}
+                fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="5" />
+          <rect x={sRight.x} y={sRight.y} width={sRight.w} height={sRight.h}
+                fill="none" stroke="#57bfd2" stroke-width="2.5" stroke-dasharray="10 7" />
+          {corners(sRight).map(([cx, cy]) => (
+            <rect x={cx - 5.5} y={cy - 5.5} width="11" height="11" rx="2" fill="#57bfd2" stroke="#0e0e10" stroke-width="2" />
+          ))}
+        </svg>
+        <div class="fs-top" style="clip-path:inset(0 58% 0 0)">
+          <img src="/assets/features/split_single.jpg"
+               alt="Half-frame diptych with single metering: bright left frame overexposed and shaded right frame crushed"
+               loading="lazy" decoding="async" />
+          <svg class="fs-ov" viewBox={`0 0 ${splitData.w} ${splitData.h}`} preserveAspectRatio="none" aria-hidden="true">
+            <rect x={sSingle.x} y={sSingle.y} width={sSingle.w} height={sSingle.h}
+                  fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="4" />
+            <rect x={sSingle.x} y={sSingle.y} width={sSingle.w} height={sSingle.h}
+                  fill="none" stroke="rgba(236,236,239,0.55)" stroke-width="2" stroke-dasharray="8 7" />
+          </svg>
+        </div>
+        <div class="fs-handle" style="left:42%"><span>‹ ›</span></div>
+        <button type="button" class="tag fs-tag l" data-jump="100">Single meter</button>
+        <button type="button" class="tag fs-tag r" data-jump="0">Split metering (L + R)</button>
+      </div>
+      <div class="fs-bar">
+        <span class="fs-meta">Illustrated with two frames from one Kodak Gold 200 roll</span>
+        <span class="fs-hint">Drag to wipe</span>
+      </div>
+    </div>
+
+    <div class="fs-copy">
+      <p class="eyebrow">Half-frame split metering</p>
+      <h3 class="h-sub">Two mismatched half-frames, balanced in one diptych.</h3>
+      <p>
+        Scanning half-frame pairs as a diptych often puts a bright outdoor frame beside a shaded or
+        indoor shot. A single meter averages the two — blowing out one half while crushing the
+        other.
+      </p>
+      <p class="muted">
+        Enable <strong>Half-frame split metering</strong> and Obelisk detects the dividing bar
+        automatically — even when frame spacing drifts off centre — placing independent left and
+        right metering boxes that render live on GPU in both Calibrated and Lab auto modes.
+      </p>
+      <div class="fs-chips">
+        <span class="chip" style="color:var(--cyan)">Dual L / R meter boxes</span>
+        <span class="chip" style="color:var(--amber)">Auto bar detection</span>
+        <span class="chip">Calibrated + Lab auto</span>
+      </div>
+    </div>
+  </article>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fsw]').forEach((w) => {
+    const top = w.querySelector<HTMLElement>('.fs-top')!;
+    const h = w.querySelector<HTMLElement>('.fs-handle')!;
+    let pct = Number(w.dataset.fsw ?? 50);
+    let down = false;
+
+    const set = (p: number) => {
+      pct = Math.max(0, Math.min(100, p));
+      top.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      h.style.left = pct + '%';
+      w.setAttribute('aria-valuenow', String(Math.round(pct)));
+    };
+    const fromX = (x: number) => {
+      const r = w.getBoundingClientRect();
+      set(((x - r.left) / r.width) * 100);
+    };
+
+    w.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('button[data-jump]')) return;
+      down = true;
+      w.setPointerCapture(e.pointerId);
+      fromX(e.clientX);
+    });
+    w.addEventListener('pointermove', (e) => { if (down) fromX(e.clientX); });
+    w.addEventListener('pointerup', () => (down = false));
+    w.addEventListener('pointercancel', () => (down = false));
+    w.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { set(pct - 5); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { set(pct + 5); e.preventDefault(); }
+    });
+
+    w.querySelectorAll<HTMLButtonElement>('button[data-jump]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        set(Number(btn.dataset.jump));
+      });
+    });
+
+    const toggle = w.closest('.fs-media')?.querySelector<HTMLInputElement>('[data-toggle-markers]');
+    if (toggle) {
+      const ov = w.querySelector<HTMLElement>('.fs-dust-ov');
+      toggle.addEventListener('change', () => {
+        if (ov) ov.style.opacity = toggle.checked ? '1' : '0';
+      });
+    }
+  });
+</script>
+
+<style>
+  .fs-list { display: flex; flex-direction: column; gap: 20px; }
+  .fs-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    gap: clamp(24px, 3.6vw, 44px);
+    padding: clamp(18px, 2.4vw, 28px);
+    align-items: center;
+  }
+  .fs-card.fs-rev { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); }
+  .fs-card.fs-rev .fs-media { order: 2; }
+  .fs-card.fs-rev .fs-copy { order: 1; }
+
+  .fs-media { min-width: 0; }
+  .fs-wipe {
+    position: relative;
+    border-radius: var(--r);
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    background: #08080a;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .fs-wipe-sq { max-width: 470px; }
+  .fs-wipe img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .fs-top {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .fs-ov {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition: opacity .15s;
+  }
+  .fs-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--text);
+    pointer-events: none;
+    box-shadow: 0 0 12px rgba(0, 0, 0, .65);
+  }
+  .fs-handle span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    display: grid;
+    place-items: center;
+    font: 700 13px/1 var(--font);
+    letter-spacing: -1px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .55);
+  }
+  .fs-tag {
+    position: absolute;
+    top: 10px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(14, 14, 16, .82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    padding: 5px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    z-index: 3;
+    transition: border-color .15s, background .15s;
+  }
+  .fs-tag:hover { border-color: rgba(255, 255, 255, .36); background: rgba(14, 14, 16, .95); }
+  .fs-tag.l { left: 10px; color: var(--amber); }
+  .fs-tag.r { right: 10px; color: var(--cyan); }
+
+  .fs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .fs-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    color: var(--text-2);
+    user-select: none;
+  }
+  .fs-toggle input { accent-color: var(--amber); cursor: pointer; }
+  .fs-meta { font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
+  .fs-hint { font-family: var(--mono); font-size: 11.5px; color: var(--dim); margin-left: auto; }
+
+  .fs-copy { min-width: 0; }
+  .fs-copy .eyebrow { margin-bottom: 10px; }
+  .fs-copy h3 { margin-bottom: 14px; }
+  .fs-copy p { color: var(--text-2); font-size: 15.5px; line-height: 1.6; }
+  .fs-copy p.muted { color: var(--muted); font-size: 14.5px; }
+  .fs-copy strong { color: var(--text); font-weight: 600; }
+  .fs-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+  @media (max-width: 880px) {
+    .fs-card, .fs-card.fs-rev { grid-template-columns: 1fr; }
+    .fs-card.fs-rev .fs-media, .fs-card.fs-rev .fs-copy { order: initial; }
+  }
+  @media (max-width: 520px) {
+    .fs-tag { font-size: 10px; letter-spacing: .05em; padding: 4px 6px; }
+  }
+</style>

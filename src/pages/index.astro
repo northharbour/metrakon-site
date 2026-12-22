@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AppWindow from '../components/AppWindow.astro';
 import BracketDemo from '../components/BracketDemo.astro';
+import FeatureShowcase from '../components/FeatureShowcase.astro';
 import FrontierComp from '../components/FrontierComp.astro';
 import LabAutoComp from '../components/LabAutoComp.astro';
 import VideoEmbed from '../components/VideoEmbed.astro';
@@ -35,23 +36,24 @@ const secondary = SITE.stage === 'released' && trialAvailable
   : { href: '#consistency', label: 'See it on a real roll' };
 
 const FEATURES = [
-  { k: 'No catalogue lock-in', d: 'Point Obelisk at your folders of RAW scans. Every grading decision is written beside the files in the roll folder, so an archived roll reopens years later exactly as you left it.' },
+  { k: 'No catalogue lock-in', d: 'Point Obelisk at nested folders of RAW scans or drag a roll folder straight in. Every grading decision is written beside the files, so an archived roll reopens years later exactly as you left it.' },
   { k: 'Automatic roll base', d: 'The film base is sampled from the clear film between frames and agreed across the roll. When frames disagree, the roll is flagged ◈ check instead of silently guessed.' },
-  { k: 'Automatic orientation', d: 'A local model rotates portrait and upside-down frames upright during conversion. Nothing leaves your computer, and manual rotations are preserved.' },
-  { k: 'Live GPU grading', d: 'Temp, Tint, Density, Contrast and Fine-tune curve edits render on the GPU as you drag, using the same maths as full-resolution export. Copy, paste, apply to roll and undo run instantly.' },
-  { k: 'Live metering box', d: 'Keep sprocket holes or wide film borders in frame without throwing off exposure or blacks. Drag a metering region inside the picture, preview live, and apply it across the roll, rotated automatically for portrait and landscape frames.' },
-  { k: 'Print tone & clean indoor WB', d: 'Soft black-anchor compression, smooth highlight roll-off and an interactive 4-point curve, paired with exposure-domain white balance that cools warm indoor tungsten shots without shifting shadows magenta.' },
-  { k: 'Grain limit', d: 'Holds back grain amplification in thin shadows and night frames without blurring edges or shifting colour.' },
-  { k: 'Background export', d: 'Export 16-bit TIFF or JPEG while you keep reviewing, with luminance sharpening, shadow chroma cleanup and optional film borders. Files carry an sRGB profile, film stock, roll name and your copyright tags.' },
-  { k: 'Scanning rigs', d: 'A rig pairs one camera and one light. Profiles belong to the rig they were calibrated on, and switching rig leaves previously converted rolls untouched.' },
-  { k: 'Film stock map', d: 'Name a folder “02 Gold 200” and Obelisk picks the matching profile from a plain-text map. Unrecognised stocks wait for you to choose instead of guessing.' },
-  { k: 'Exposure contact sheets', d: 'A darkroom-style contact sheet printed at one fixed grade, with each frame marked over or under to check camera metering across a roll.' },
-  { k: 'Black & white and virtual copies', d: 'A dedicated monochrome pipeline for B&W negatives, slide film support, and virtual copies when you want two grades of the same frame.' },
+  { k: 'Auto dust detection & removal', d: 'Local DustNet v2 flags dusty frames or cleans specks and curved hairs automatically with hair-brush inpainting — on convert or on demand across a whole roll.' },
+  { k: 'Live GPU grading', d: 'Temp, Tint, Density, Contrast and multi-point curve edits render on the GPU as you drag, using the same maths as full-resolution export. Copy, paste, apply to roll and undo run instantly.' },
+  { k: 'Live & split metering', d: 'Keep film borders or sprockets in frame with a draggable metering box, or enable half-frame split metering to balance mismatched diptychs live on GPU.' },
+  { k: 'Print tone & clean indoor WB', d: 'Soft black-anchor compression, smooth highlight roll-off and an interactive multi-point curve (up to 8 points), paired with exposure-domain white balance that keeps tungsten shadows clean.' },
+  { k: 'Per-rig flat-field correction', d: 'Capture one blank backlight frame per rig to remove lens vignetting and uneven light-table falloff across every frame automatically.' },
+  { k: 'Pick selects & filters', d: 'Press P to mark selects as you review, filter a roll by Picks or Dusty frames, and export just your picks directly.' },
+  { k: 'Background export', d: 'Export 16-bit TIFF or JPEG while you keep reviewing, with shadow-gated sharpening, export shadow denoise and optional film borders, carrying sRGB ICC and metadata tags.' },
+  { k: 'Scanning rigs & stock map', d: 'A rig pairs one camera and one light. Name a folder “02 Gold 200” and Obelisk picks the matching profile from a plain-text map instead of guessing.' },
+  { k: 'Automatic orientation & contact sheets', d: 'A local model rotates portrait and upside-down frames upright during conversion, and darkroom-style contact sheets print at one fixed grade to check camera metering.' },
+  { k: 'B&W, slide & broad RAW support', d: 'Dedicated monochrome and E-6 slide pipelines, virtual copies for alternate grades, and up-to-date LibRaw support including Sony α7 V (ARW 6.0), Nikon, Canon, Fujifilm and DNG.' },
 ];
 
 const FLAGS = [
   { chip: '⚠ 17% clip', c: 'var(--red)', t: 'Scan too bright', d: 'Raw channels are checked for clipping before anything else. Clipped highlights cannot be recovered, so Obelisk tells you immediately to rescan darker.' },
   { chip: '⚠ 42%', c: 'var(--violet)', t: 'Scan too dim', d: 'Measures scan level against the calibrated target and reports how many stops to raise before shadow noise and colour separation suffer.' },
+  { chip: '• 5', c: 'var(--amber)', t: 'Dusty frame detected', d: 'DustNet v2 flags frames with specks or hairs during conversion so you can jump straight to dusty frames and clean or inspect them.' },
   { chip: '▲ +1.4', c: 'var(--yellow)', t: 'Film over- or under-exposed', d: 'Measured in density from the negative itself and kept separate from camera-scan errors, so you can tell whether the camera or the scan was off.' },
   { chip: '⚠ light', c: 'var(--yellow)', t: 'Wrong scanning light', d: 'Each roll’s base signature is compared with the calibration light and flagged in the roll header if the light changed.' },
   { chip: 'f/2.8 ≠ f/5.6', c: 'var(--yellow)', t: 'Wrong lens setting', d: 'The calibration aperture is stored with the profile and checked against each scan’s EXIF.' },
@@ -235,6 +237,24 @@ const LAB_POINTS = [
       </div>
       <BracketDemo />
       <p class="caption">Only density was matched by hand, where each tool allows it. <a href="/compare/">Full four-tool comparison and method →</a></p>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- ============ CORE TOOLS (DUST, METERING, SPLIT METERING) ============ -->
+  <section class="section" id="tools">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Dust &amp; metering tools</p>
+        <h2 class="h-section">Built for real film scans, not clean test charts.</h2>
+        <p class="lede">
+          Dust on the negative, wide film borders, and mismatched half-frame pairs all happen on
+          everyday rolls. Obelisk handles all three directly on your GPU and local CPU — drag any
+          comparison below.
+        </p>
+      </div>
+      <FeatureShowcase />
     </div>
   </section>
 
